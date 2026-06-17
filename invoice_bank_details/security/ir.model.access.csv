@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_company_bank_account_user,company.bank.account.user,model_company_bank_account,account.group_account_invoice,1,0,0,0
+access_company_bank_account_readonly,company.bank.account.readonly,model_company_bank_account,account.group_account_readonly,1,0,0,0
+access_company_bank_account_manager,company.bank.account.manager,model_company_bank_account,account.group_account_manager,1,1,1,1

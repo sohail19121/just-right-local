@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<record id="view_customs_audit_log_search" model="ir.ui.view">
+    <field name="name">customs.audit.log.search</field>
+    <field name="model">customs.audit.log</field>
+    <field name="arch" type="xml">
+        <search string="Customs Audit Logs">
+
+            <!-- Search Fields -->
+            <field name="name"/>
+            <field name="reference_number"/>
+            <field name="product_ids"/>
+            <field name="date"/>
+
+            <!-- State Filters -->
+            <filter string="Draft" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+            <filter string="Confirmed" name="filter_confirmed" domain="[('state', '=', 'confirmed')]"/>
+            <filter string="Audited" name="filter_audited" domain="[('state', '=', 'audited')]"/>
+            <filter string="Closed" name="filter_closed" domain="[('state', '=', 'closed')]"/>
+
+            <!-- Date Filter -->
+            <filter string="Movement Date" name="filter_current_month" date="date"/>
+
+            <!-- Group By -->
+            <filter string="Group by Movement Type" name="group_movement_type" context="{'group_by': 'movement_type_id'}"/>
+            <filter string="Group by State" name="group_state" context="{'group_by': 'state'}"/>
+            <filter string="Group by Date" name="group_date" context="{'group_by': 'date'}"/>
+
+        </search>
+    </field>
+</record>
+
+    <record id="view_customs_audit_log_list" model="ir.ui.view">
+        <field name="name">customs.audit.log.list</field>
+        <field name="model">customs.audit.log</field>
+        <field name="arch" type="xml">
+            <list string="Customs Audit Logs"
+                  decoration-muted="state == 'draft'"
+                  decoration-info="state == 'confirmed'"
+                  decoration-success="state == 'audited'"
+                  decoration-bf="state == 'closed'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="movement_type_id"/>
+                <field name="declared_value"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_customs_audit_log_form" model="ir.ui.view">
+        <field name="name">customs.audit.log.form</field>
+        <field name="model">customs.audit.log</field>
+        <field name="arch" type="xml">
+            <form string="Customs Audit Log">
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_mark_audited" string="Mark as Audited" type="object" class="oe_highlight" invisible="state != 'confirmed'"/>
+                    <button name="action_close" string="Close" type="object" invisible="state != 'audited'"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+                    <button name="action_print_report" string="Print Report" type="object" class="btn-secondary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,audited,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_print_report" class="oe_stat_button" icon="fa-print">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Audit Report</span>
+                            </div>
+                        </button>
+                        <button type="object" name="action_open_shipment" class="oe_stat_button" icon="fa-ship" invisible="not shipment_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Shipment</span>
+                            </div>
+                        </button>
+                        <button type="object" name="action_open_source_boe" class="oe_stat_button" icon="fa-file-text-o" invisible="not source_boe_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">BOE</span>
+                            </div>
+                        </button>
+                        <button type="object" name="action_open_gatepasses" class="oe_stat_button" icon="fa-random" invisible="gatepass_count == 0">
+                            <field name="gatepass_count" widget="statinfo" string="Gatepasses"/>
+                        </button>
+                        <button type="object" name="action_open_sale_order" class="oe_stat_button" icon="fa-shopping-cart" invisible="not source_sale_order_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Sale Order</span>
+                            </div>
+                        </button>
+                        <button type="object" name="action_open_purchase_order" class="oe_stat_button" icon="fa-shopping-bag" invisible="not source_purchase_order_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Purchase Order</span>
+                            </div>
+                        </button>
+                        <button type="object" name="action_open_source_invoice" class="oe_stat_button" icon="fa-file-text-o" invisible="not source_invoice_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Invoice / Bill</span>
+                            </div>
+                        </button>
+                        <button type="object" name="action_open_logistics_documents" class="oe_stat_button" icon="fa-folder-open">
+                            <field name="document_count" widget="statinfo" string="Documents"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" nolabel="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="movement_type_id"/>
+                            <field name="date"/>
+                            <field name="reference_number"/>
+                        </group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="company_id"/>
+                            <field name="customs_officer"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Products">
+                            <div class="text-muted mb-2">
+                                Customs audit entries are managed separately from BOE logs. Add one or many products directly here.
+                            </div>
+                            <field name="product_line_ids" context="{'default_audit_id': id}" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="description"/>
+                                    <field name="hs_code"/>
+                                    <field name="uom_id"/>
+                                    <field name="unit_value"/>
+                                    <field name="total_value" readonly="1"/>
+                                    <field name="country_of_origin" optional="show"/>
+                                    <field name="product_category_id" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Charges">
+                            <field name="charge_line_ids" nolabel="1" readonly="1">
+                                <list>
+                                    <field name="source_picking_id"/>
+                                    <field name="charge_product_tmpl_id"/>
+                                    <field name="description"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id"/>
+                                    <field name="price_unit"/>
+                                    <field name="tax_ids" widget="many2many_tags"/>
+                                    <field name="amount_subtotal" readonly="1" sum="Subtotal"/>
+                                    <field name="amount_tax" readonly="1" sum="Tax"/>
+                                    <field name="amount_total" readonly="1" sum="Total"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="charge_untaxed_amount" readonly="1"/>
+                                <field name="charge_tax_amount" readonly="1"/>
+                                <field name="charge_total" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Linked Records">
+                            <group>
+                                <group>
+                                    <field name="shipment_id" readonly="1"/>
+                                    <field name="picking_id" readonly="1" invisible="not picking_id"/>
+                                    <field name="source_sale_order_id" readonly="1" invisible="not source_sale_order_id"/>
+                                    <field name="source_purchase_order_id" readonly="1" invisible="not source_purchase_order_id"/>
+                                </group>
+                                <group>
+                                    <field name="source_boe_id" readonly="1"/>
+                                    <field name="source_invoice_id" readonly="1"/>
+                                    <field name="gatepass_count" readonly="1"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="remarks" nolabel="1" placeholder="Add audit remarks..."/>
+                            </group>
+                        </page>
+                        <page string="Audit Trail">
+                            <group>
+                                <group string="System Information">
+                                    <field name="create_uid" readonly="1"/>
+                                    <field name="create_date" readonly="1"/>
+                                    <field name="write_uid" readonly="1"/>
+                                    <field name="write_date" readonly="1"/>
+                                </group>
+                                <group string="Operational Notes">
+                                    <div class="o_form_label">Workflow changes and approvals are tracked in the chatter below.</div>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter reload_on_post="True"/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_customs_audit_log_kanban" model="ir.ui.view">
+        <field name="name">customs.audit.log.kanban</field>
+        <field name="model">customs.audit.log</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="movement_type_id"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <strong><field name="name"/></strong>
+                                <field name="state" widget="badge"/>
+                            </div>
+                            <div class="text-muted mb-1"><field name="movement_type_id"/></div>
+                            <div><strong>Date:</strong> <field name="date"/></div>
+                            <div class="mt-2 d-flex gap-3">
+                                <span><strong>Value:</strong> <field name="declared_value"/></span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_customs_audit_log_pivot" model="ir.ui.view">
+        <field name="name">customs.audit.log.pivot</field>
+        <field name="model">customs.audit.log</field>
+        <field name="arch" type="xml">
+            <pivot string="Customs Audit Analysis">
+                <field name="movement_type_id" type="row"/>
+                <field name="declared_value" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_customs_audit_log_graph" model="ir.ui.view">
+        <field name="name">customs.audit.log.graph</field>
+        <field name="model">customs.audit.log</field>
+        <field name="arch" type="xml">
+            <graph string="Customs Audit Value" type="bar">
+                <field name="movement_type_id"/>
+                <field name="declared_value" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_customs_audit_log" model="ir.actions.act_window">
+        <field name="name">Customs Audit Logs</field>
+        <field name="res_model">customs.audit.log</field>
+        <field name="view_mode">list,form,kanban,pivot,graph</field>
+        <field name="search_view_id" ref="customs_logistics_manager.view_customs_audit_log_search"/>
+        <field name="context">{'search_default_group_movement_type': 1}</field>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">Create the first customs audit log directly here, with one or many products.</p>
+        </field>
+    </record>
+</odoo>

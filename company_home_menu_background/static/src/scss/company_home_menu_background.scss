@@ -1,0 +1,36 @@
+.o_company_home_menu_background_hint {
+    margin-bottom: 1rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid rgba(19, 41, 61, 0.08);
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(242, 247, 251, 0.95), rgba(232, 240, 247, 0.95));
+    color: #385168;
+}
+
+.o_company_home_menu_demo_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.o_company_home_menu_demo_card {
+    overflow: hidden;
+    border: 1px solid rgba(19, 41, 61, 0.12);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(19, 41, 61, 0.08);
+
+    img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+    }
+
+    span {
+        display: block;
+        padding: 0.8rem 1rem;
+        font-weight: 600;
+        color: #243b53;
+    }
+}

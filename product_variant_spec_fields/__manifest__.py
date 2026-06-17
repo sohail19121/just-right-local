@@ -1,0 +1,37 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+{
+    "name": "Product Variant Specification Fields",
+    "version": "19.0.1.0.0",
+    "summary": "Adds display, size, and color fields with product/variant behavior",
+    "category": "Product",
+    "author": "CSl",
+    "website": "https://www.odoo.com",
+    "license": "LGPL-3",
+    "depends": ["product", "sale", "stock", "sale_stock", "customs_logistics_manager"],
+    "data": [
+        "security/ir.model.access.csv",
+        "security/company_bank_account_security.xml",
+        "data/stock_return_reason_data.xml",
+        "views/product_views.xml",
+        "views/sale_order_views.xml",
+        "views/stock_return_reason_views.xml",
+        "views/stock_picking_views.xml",
+        'views/company_bank_account_views.xml',
+        'views/res_company_views.xml',
+        'views/account_move_views.xml',
+        "wizard/sale_order_line_specification_wizard_views.xml",
+        "wizard/stock_return_picking_views.xml",
+        "report/sale_report_templates.xml",
+        "report/delivery_consignment_report.xml",
+        "report/sale_portal_templates.xml",
+        "report/stock_report_picking_operations.xml",
+        "report/stock_report_deliveryslip.xml",
+        "report/stock_report_returnslip.xml",
+        'report/invoice_bank_details_report.xml',
+
+    ],
+    "installable": True,
+    "application": False,
+    "auto_install": False,
+}

@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. Industrial Dashboard Entry Card -->
+    <template id="portal_my_home_shipment" inherit_id="portal.portal_my_home" priority="30">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/customs_logistics_manager/static/src/img/portal-shipments.svg'"/>
+                <t t-set="title">TACTICAL MANIFESTS</t>
+                <t t-set="url" t-value="'/my/shipments'"/>
+                <t t-set="text">Track live supply-line vector telemetry and custom grid parameters.</t>
+                <t t-set="placeholder_count" t-value="'shipment_count'"/>
+                <t t-set="config_card" t-value="'shadow-sm border-amber position-relative overflow-hidden'"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- 2. Breadcrumbs -->
+    <template id="portal_shipment_breadcrumbs" inherit_id="portal.portal_breadcrumbs" priority="30">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'shipments'" t-attf-class="breadcrumb-item #{'active text-amber' if not shipment else ''}">
+                <a t-if="shipment" t-attf-href="/my/shipments?{{ keep_query() }}" class="text-decoration-none text-muted hover-amber">MAIN DECK</a>
+                <t t-else="">FLEET FREQUENCIES</t>
+            </li>
+        </xpath>
+    </template>
+
+    <!-- 3. Heavy-Tech Tactical Shipment Grid -->
+    <template id="portal_shipment_list" name="Portal Shipment List">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <div class="o_portal_wrap p-3 style-industrial-dashboard">
+                
+                <!-- Heavy Industrial HUD Header -->
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 p-3 rounded-0 bg-black text-white border-amber shadow-lg position-relative style-hud-header">
+                    <div>
+                        <h2 class="mb-0 fw-black tracking-wider text-uppercase font-monospace text-amber">
+                            <i class="fa fa-crosshairs me-2 text-blink"></i>LOGISTICS CONTROL MATRIX v4.0
+                        </h2>
+                        <div class="small font-monospace text-muted mt-1">SECURE TERMINAL // SENSOR ARRAY CONNECTED</div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <span class="badge bg-transparent text-amber border border-amber px-3 py-2 font-monospace tracking-widest">
+                            <i class="fa fa-circle text-blink me-2"></i>FEED_CONNECTED
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Main Grid Panel -->
+                <div class="table-responsive rounded-0 border-dark-heavy shadow-lg bg-black-deck">
+                    <table class="table table-dark align-middle mb-0 text-nowrap font-monospace">
+                        <thead class="text-uppercase tracking-wider small border-bottom border-amber-dim bg-black-header text-muted">
+                            <tr>
+                                <th class="ps-4">VECTOR ID</th>
+                                <th>PARENT MANIFEST</th>
+                                <th>CARGO BAY / UNIT ID</th>
+                                <th>TRANSIT MODE</th>
+                                <th>TEMPORAL TRACK (ETD ➔ ETA)</th>
+                                <th class="text-center">CARGO QUANTUM</th>
+                                <th class="text-center">TELEMETRY SEC [A // B // G]</th>
+                                <th>FINANCIALS</th>
+                                <th class="pe-4 text-end">STATE VECTOR</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Null State Array -->
+                            <tr t-if="not shipments">
+                                <td colspan="9" class="text-center text-muted py-5 border-0">
+                                    <i class="fa fa-ban fa-2x mb-3 text-amber opacity-20"></i>
+                                    <p class="mb-0 tracking-wider text-uppercase small text-amber-dim">No shipping signatures detected on this terminal frequency.</p>
+                                </td>
+                            </tr>
+                            
+                            <!-- Tactical Row Data Loop -->
+                            <tr t-foreach="shipments" t-as="shipment" t-key="shipment.id" class="border-bottom border-dark-heavy table-row-cyber">
+                                <!-- Vector ID Reference -->
+                                <td class="ps-4">
+                                    <a t-attf-href="/my/shipments/{{ shipment.id }}" class="fw-bold text-decoration-none text-amber dynamic-neon-link">
+                                        <i class="fa fa-angle-right me-1 small text-muted"></i>
+                                        <span t-field="shipment.name"/>
+                                    </a>
+                                </td>
+                                
+                                <!-- Manifest Reference -->
+                                <td>
+                                    <t t-if="shipment.portal_order_reference">
+                                        <a t-if="shipment.portal_order_url" t-att-href="shipment.portal_order_url" class="fw-semibold text-decoration-none text-white hover-amber">
+                                            <t t-esc="shipment.portal_order_reference"/>
+                                        </a>
+                                        <span t-else="" class="fw-semibold text-white">
+                                            <t t-esc="shipment.portal_order_reference"/>
+                                        </span>
+                                        <div class="text-muted opacity-50" style="font-size: 0.7rem;">
+                                            LN: <t t-esc="shipment.portal_order_label"/>
+                                        </div>
+                                    </t>
+                                    <span t-else="" class="text-muted opacity-20">// DATA EMPTY //</span>
+                                </td>
+                                
+                                <!-- Container ID -->
+                                <td>
+                                    <code class="text-white bg-black-inset px-2 py-1 rounded-0 small border border-dark-heavy font-monospace">
+                                        <span t-field="shipment.container_number"/>
+                                    </code>
+                                </td>
+                                
+                                <!-- Transit Type -->
+                                <td>
+                                    <span class="text-uppercase text-muted small tracking-wide">
+                                        <i t-attf-class="fa #{'fa-ship' if shipment.shipment_type == 'sea' else 'fa-plane' if shipment.shipment_type == 'air' else 'fa-truck'} me-1 text-amber-dim"></i>
+                                        <span t-field="shipment.shipment_type"/>
+                                    </span>
+                                </td>
+                                
+                                <!-- Timeline Array -->
+                                <td>
+                                    <div class="d-flex align-items-center gap-2 small">
+                                        <div>
+                                            <span class="d-block text-muted style-micro-label text-amber-dim">DEPART</span>
+                                            <span class="text-white" t-field="shipment.etd"/>
+                                        </div>
+                                        <div class="text-amber opacity-20 px-1 font-weight-bold">➔</div>
+                                        <div>
+                                            <span class="d-block text-muted style-micro-label text-amber-dim">ARRIVAL</span>
+                                            <span class="text-amber fw-bold" t-field="shipment.eta"/>
+                                        </div>
+                                    </div>
+                                </td>
+                                
+                                <!-- Product Volume -->
+                                <td class="text-center">
+                                    <span class="badge bg-black-inset text-white rounded-0 border border-dark-heavy px-3 py-1">
+                                        <span t-field="shipment.product_line_count"/> UNITS
+                                    </span>
+                                </td>
+                                
+                                <!-- Telemetry Sec Array -->
+                                <td class="text-center">
+                                    <div class="d-inline-flex gap-1 small">
+                                        <span class="badge bg-black border border-dark-heavy text-muted" title="Audits">
+                                            AUD: <strong class="text-white" t-field="shipment.customs_audit_log_count"/>
+                                        </span>
+                                        <span class="badge bg-black border border-dark-heavy text-muted" title="BOEs">
+                                            BOE: <strong class="text-amber" t-field="shipment.boe_log_count"/>
+                                        </span>
+                                        <span class="badge bg-black border border-dark-heavy text-muted" title="Gatepasses">
+                                            GTP: <strong class="text-white opacity-75" t-field="shipment.gatepass_count"/>
+                                        </span>
+                                    </div>
+                                </td>
+                                
+                                <!-- Financials -->
+                                <td>
+                                    <div class="small">
+                                        <div class="text-white">
+                                            <i class="fa fa-file-invoice text-muted me-1"></i>
+                                            <span t-field="shipment.portal_invoice_count"/> INV_LOGS
+                                        </div>
+                                        <div t-if="shipment.payment_due_date" class="text-amber-dim small mt-1" style="font-size: 0.7rem;">
+                                            DUE_TARGET: [<span t-field="shipment.payment_due_date"/>]
+                                        </div>
+                                    </div>
+                                </td>
+                                
+                                <!-- Industrial Heavy Glow State -->
+                                <td class="pe-4 text-end">
+                                    <t t-set="status_color" t-value="'#ffb700' if shipment.state == 'completed' else '#ffffff' if shipment.state == 'sent_to_customer' else '#555555'"/>
+                                    <t t-set="status_bg" t-value="'rgba(255, 183, 0, 0.08)' if shipment.state == 'completed' else 'rgba(255, 255, 255, 0.04)' if shipment.state == 'sent_to_customer' else 'rgba(40, 40, 40, 0.2)'"/>
+                                    <t t-set="status_border" t-value="'#ffb700' if shipment.state == 'completed' else '#888888' if shipment.state == 'sent_to_customer' else '#333333'"/>
+                                    
+                                    <span class="d-inline-block text-uppercase fw-bold tracking-widest px-3 py-1 rounded-0" 
+                                          t-attf-style="font-size: 0.7rem; color: #{status_color}; background-color: #{status_bg}; border: 1px solid #{status_border}; box-shadow: 0 0 12px #{status_bg};">
+                                        <i class="fa fa-terminal me-1 small opacity-50"></i>
+                                        <span t-field="shipment.state"/>
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Industrial Dark Pager -->
+                <div class="mt-3 d-flex justify-content-end dashboard-pager">
+                    <t t-call="portal.pager"/>
+                </div>
+            </div>
+            
+  <!-- Replace your current <style> block with this enhanced version -->
+<style>
+    /* Darken the global Odoo layout container surrounding our hub to make it seamless */
+    #wrapwrap {
+        background-color: #050508 !important;
+    }
+    
+    /* Global layout adaptations */
+    .style-industrial-dashboard {
+        background-color: #050508 !important;
+        color: #e2e8f0;
+        min-height: 90vh;
+    }
+    
+    /* High contrast color overrides for perfect terminal legibility */
+    .text-amber { color: #ffb700 !important; }
+    .text-amber-dim { color: #cc9300 !important; }
+    .hover-amber:hover { color: #ffb700 !important; }
+    
+    /* Fix the dim text contrast from image_0ee927.jpg */
+    .table-dark {
+        --bs-table-bg: #08080c !important;
+        color: #d1d5db !important;
+    }
+    .table-dark td {
+        color: #e2e8f0 !important;
+    }
+    
+    /* Make muted descriptions readable in a dark room */
+    .table-dark .text-muted {
+        color: #8a94a6 !important; 
+    }
+    
+    /* Force transit mode text to pop slightly more */
+    .text-uppercase.text-muted.small.tracking-wide {
+        color: #a0aec0 !important;
+    }
+    
+    .bg-black-deck { background-color: #08080c !important; }
+    .bg-black-header { background-color: #0c0d12 !important; }
+    .bg-black-inset { background-color: #030305 !important; }
+    
+    .border-amber { border: 1px solid #ffb700 !important; }
+    .border-amber-dim { border-bottom: 1px solid rgba(255, 183, 0, 0.25) !important; }
+    .border-dark-heavy { border: 1px solid #1a1c23 !important; }
+    
+    .style-micro-label { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 1.5px; color: #ffb700 !important; opacity: 0.85; }
+    .tracking-widest { letter-spacing: 0.15em; }
+    
+    /* Give columns breathing room so metadata doesn't clip */
+    .table th, .table td {
+        padding: 1rem 0.75rem !important;
+    }
+    
+    /* Crosshair HUD header corners */
+    .style-hud-header::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 12px; height: 12px;
+        border-top: 2px solid #ffb700; border-left: 2px solid #ffb700;
+    }
+    .style-hud-header::after {
+        content: '';
+        position: absolute;
+        bottom: 0; right: 0; width: 12px; height: 12px;
+        border-bottom: 2px solid #ffb700; border-right: 2px solid #ffb700;
+    }
+    
+    /* Active system indicator blink */
+    @keyframes pulse-amber {
+        0% { opacity: 0.3; text-shadow: 0 0 0px #ffb700; }
+        50% { opacity: 1; text-shadow: 0 0 8px #ffb700; }
+        100% { opacity: 0.3; text-shadow: 0 0 0px #ffb700; }
+    }
+    .text-blink {
+        animation: pulse-amber 2.5s infinite ease-in-out;
+    }
+    
+    /* Hover glow effect */
+    .table-row-cyber {
+        transition: background-color 0.15s ease-in-out;
+    }
+    .table-hover tbody tr.table-row-cyber:hover {
+        background-color: rgba(255, 183, 0, 0.03) !important;
+        box-shadow: inset 4px 0 0px #ffb700 !important;
+    }
+    
+    .dynamic-neon-link:hover {
+        color: #ffffff !important;
+        text-shadow: 0 0 8px #ffb700;
+        transition: all 0.2s ease-in-out;
+    }
+    
+    /* Pagination updates */
+    .dashboard-pager .pagination .page-item .page-link {
+        background-color: #08080c;
+        border-color: #1a1c23;
+        color: #a0aec0;
+        font-family: monospace;
+    }
+    .dashboard-pager .pagination .page-item.active .page-link {
+        background-color: #ffb700;
+        border-color: #ffb700;
+        color: #000000;
+        font-weight: bold;
+        box-shadow: 0 0 12px rgba(255, 183, 0, 0.4);
+    }
+</style>
+        </t>
+    </template>
+</odoo>

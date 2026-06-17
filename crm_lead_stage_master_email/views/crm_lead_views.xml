@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_view_form_inherit_lead_stage_master" model="ir.ui.view">
+        <field name="name">crm.lead.form.inherit.lead.stage.master</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='stage_id']" position="before">
+                <field name="lead_stage_master_id"
+                       widget="statusbar"
+                       options="{'clickable': '1'}"
+                       invisible="type != 'lead'"
+                       readonly="won_status == 'lost' or not active"
+                       domain="['|', ('team_ids', '=', False), ('team_ids', 'in', team_id)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_case_tree_view_leads_inherit_lead_stage_master" model="ir.ui.view">
+        <field name="name">crm.lead.list.lead.inherit.lead.stage.master</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='team_id']" position="after">
+                <field name="lead_stage_color" column_invisible="1"/>
+                <field name="lead_stage_master_id" optional="show" widget="badge" options="{'color_field': 'lead_stage_color'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_crm_lead_kanban_inherit_lead_stage_master" model="ir.ui.view">
+        <field name="name">crm.lead.kanban.inherit.lead.stage.master</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_lead_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="attributes">
+                <attribute name="default_group_by">lead_stage_master_id</attribute>
+            </xpath>
+            <xpath expr="//kanban" position="inside">
+                <field name="lead_stage_master_id" options='{"group_by_tooltip": {"requirements": "Requirements"}}'/>
+                <field name="lead_stage_color"/>
+            </xpath>
+            <xpath expr="//t[@t-name='card']/field[@name='contact_name']" position="before">
+                <field name="lead_stage_color" invisible="1"/>
+                <field name="lead_stage_master_id" widget="badge" options="{'color_field': 'lead_stage_color'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_crm_case_leads_filter_inherit_lead_stage_master" model="ir.ui.view">
+        <field name="name">crm.lead.search.lead.inherit.lead.stage.master</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_leads_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='team_id']" position="after">
+                <field name="lead_stage_master_id" domain="[]"/>
+            </xpath>
+            <xpath expr="//filter[@name='saleschannel']" position="after">
+                <filter name="lead_stage_group" string="Lead Stage" context="{'group_by': 'lead_stage_master_id'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

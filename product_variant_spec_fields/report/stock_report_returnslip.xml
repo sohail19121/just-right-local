@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_return_slip_return_details" inherit_id="stock.report_return_slip">
+        <xpath expr="//div[contains(@class, 'col-8')]/span[@t-field]" position="after">
+            <t t-set="shipment_details" t-value="o._get_picking_report_shipment_details()"/>
+            <div t-if="shipment_details" class="mt-3">
+                <h4 class="mb-2">Shipment Details</h4>
+                <div t-foreach="shipment_details" t-as="detail" class="mb-1">
+                    <strong t-out="detail['label'] + ':'">Place of Loading:</strong>
+                    <span t-out="detail['value']">Jebel Ali</span>
+                </div>
+            </div>
+            <div t-if="o.return_reason_ids or o.return_additional_remarks" class="mt-3">
+                <h4 class="mb-2">Return Details</h4>
+                <div t-if="o.return_reason_ids" class="mb-2">
+                    <strong>Return Reasons:</strong>
+                    <ul class="mb-0">
+                        <li t-foreach="o.return_reason_ids" t-as="reason">
+                            <span t-out="reason.name">Damaged goods</span>
+                        </li>
+                    </ul>
+                </div>
+                <div t-if="o.return_additional_remarks">
+                    <strong>Additional Remarks:</strong>
+                    <div
+                        t-out="o.return_additional_remarks"
+                        t-options="{'widget': 'text'}"
+                    >
+                        Extra remarks for the return.
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

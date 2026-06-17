@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template
+        id="report_saleorder_document_spec_display_name"
+        inherit_id="sale.report_saleorder_document"
+    >
+        <xpath expr="//div[@id='informations']/div[last()]" position="after">
+            <t t-set="shipment_details" t-value="doc._get_sale_portal_shipment_details()"/>
+            <div class="col" t-if="shipment_details">
+                <!-- <strong>Shipment Details</strong> -->
+                <div t-foreach="shipment_details" t-as="detail" class="mt-1">
+                    <div>
+                        <strong t-out="detail['label'] + ':'">Place of Loading:</strong>
+                        <span t-out="detail['value']">Jebel Ali</span>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+        <xpath expr="//td[@name='td_combo_name']/span[@t-field='line.name']" position="replace">
+            <span t-out="line._get_sale_report_product_name()">Combo Product</span>
+            <span
+                t-if="line._get_sale_report_extra_description()"
+                t-out="line._get_sale_report_extra_description()"
+                class="d-block text-muted small"
+                style="white-space: pre-line;"
+            >
+                Combo extra description
+            </span>
+            <span
+                t-if="line._get_sale_report_specification_summary()"
+                t-out="line._get_sale_report_specification_summary()"
+                class="d-block text-muted small"
+                style="white-space: normal;"
+            >
+                L: 10.000 | W: 20.000 | T: 30.000 | HS: SAMPLE | COO: Country
+            </span>
+        </xpath>
+        <xpath expr="//td[@name='td_product_name']/span[@t-field='line.name']" position="replace">
+            <span t-out="line._get_sale_report_product_name()">Bacon Burger</span>
+            <span
+                t-if="line._get_sale_report_extra_description()"
+                t-out="line._get_sale_report_extra_description()"
+                class="d-block text-muted small"
+                style="white-space: pre-line;"
+            >
+                Product extra description
+            </span>
+            <span
+                t-if="line._get_sale_report_specification_summary()"
+                t-out="line._get_sale_report_specification_summary()"
+                class="d-block text-muted small"
+                style="white-space: normal;"
+            >
+                L: 10.000 | W: 20.000 | T: 30.000 | HS: SAMPLE | COO: Country
+            </span>
+        </xpath>
+    </template>
+
+</odoo>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Root workspace for all Jr Logistics documents -->
+    <record id="documents_folder_logistics_root" model="documents.document">
+        <field name="name">Logistics</field>
+        <field name="type">folder</field>
+        <field name="access_internal">edit</field>
+    </record>
+
+    <!-- Schema folders. Per-customer subfolders are created automatically on upload. -->
+    <record id="documents_folder_shipment" model="documents.document">
+        <field name="name">Shipment</field>
+        <field name="type">folder</field>
+        <field name="folder_id" ref="documents_folder_logistics_root"/>
+        <field name="access_internal">edit</field>
+    </record>
+
+    <record id="documents_folder_boe_entry" model="documents.document">
+        <field name="name">Bill of Entry</field>
+        <field name="type">folder</field>
+        <field name="folder_id" ref="documents_folder_logistics_root"/>
+        <field name="access_internal">edit</field>
+    </record>
+
+    <record id="documents_folder_boe_exit" model="documents.document">
+        <field name="name">Bill of Exit</field>
+        <field name="type">folder</field>
+        <field name="folder_id" ref="documents_folder_logistics_root"/>
+        <field name="access_internal">edit</field>
+    </record>
+
+    <record id="documents_folder_gatepass" model="documents.document">
+        <field name="name">Gatepass</field>
+        <field name="type">folder</field>
+        <field name="folder_id" ref="documents_folder_logistics_root"/>
+        <field name="access_internal">edit</field>
+    </record>
+
+    <record id="documents_folder_audit" model="documents.document">
+        <field name="name">Custom Audit</field>
+        <field name="type">folder</field>
+        <field name="folder_id" ref="documents_folder_logistics_root"/>
+        <field name="access_internal">edit</field>
+    </record>
+
+    <record id="documents_folder_intercompany" model="documents.document">
+        <field name="name">Intercompany</field>
+        <field name="type">folder</field>
+        <field name="folder_id" ref="documents_folder_logistics_root"/>
+        <field name="access_internal">edit</field>
+    </record>
+
+</odoo>

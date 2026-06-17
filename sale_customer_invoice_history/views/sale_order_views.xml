@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sale_order_form_customer_invoice_history" model="ir.ui.view">
+        <field name="name">sale.order.form.customer.invoice.history</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button
+                    name="action_open_customer_invoice_history"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-history"
+                    invisible="not id or not partner_id"
+                >
+                    <field
+                        name="customer_invoice_history_count"
+                        widget="statinfo"
+                        string="Customer History"
+                    />
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

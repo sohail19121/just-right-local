@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hr_job_requisition_list" model="ir.ui.view">
+        <field name="name">hr.job.requisition.list</field>
+        <field name="model">hr.job.requisition</field>
+        <field name="arch" type="xml">
+            <list string="Job Requisitions"
+                  decoration-success="state == 'approved'"
+                  decoration-warning="state in ('manager_approval', 'hr_approval')"
+                  decoration-danger="state == 'rejected'">
+                <field name="name"/>
+                <field name="requested_job_title"/>
+                <field name="department_id"/>
+                <field name="requested_positions"/>
+                <field name="requested_by_id"/>
+                <field name="manager_user_id"/>
+                <field name="hr_recruiter_id"/>
+                <field name="date_needed"/>
+                <field name="submission_date" optional="hide"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hr_job_requisition_form" model="ir.ui.view">
+        <field name="name">hr.job.requisition.form</field>
+        <field name="model">hr.job.requisition</field>
+        <field name="arch" type="xml">
+            <form string="Job Requisition">
+                <header>
+                    <button name="action_submit_for_approval"
+                            string="Submit"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="state != 'draft'"/>
+                    <button name="action_manager_approve"
+                            string="Manager Approve"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="state != 'manager_approval'"/>
+                    <button name="action_hr_approve"
+                            string="HR Approve"
+                            type="object"
+                            class="oe_highlight"
+                            groups="hr_recruitment.group_hr_recruitment_user,hr_recruitment.group_hr_recruitment_manager"
+                            invisible="state != 'hr_approval'"/>
+                    <button name="action_reject"
+                            string="Reject"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="state not in ('manager_approval', 'hr_approval')"/>
+                    <button name="action_reset_to_draft"
+                            string="Reset to Draft"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="state != 'rejected'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,manager_approval,hr_approval,approved,rejected"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_job"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-briefcase"
+                                invisible="not job_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Job Position</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="Requisition Reference"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group string="Request Details" col="2">
+                        <group>
+                            <field name="requested_job_title" readonly="state != 'draft' or job_id"/>
+                            <field name="requested_positions" readonly="state != 'draft'"/>
+                            <field name="date_needed" readonly="state != 'draft'"/>
+                            <field name="job_id" readonly="state != 'draft'"/>
+                            <field name="department_id" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Approval Routing">
+                            <field name="requested_by_id" readonly="1"/>
+                            <field name="manager_user_id" readonly="state != 'draft'"/>
+                            <field name="hr_recruiter_id" readonly="state not in ('draft', 'manager_approval')"/>
+                        </group>
+                    </group>
+                    <group string="Justification">
+                        <field name="reason" placeholder="Explain why this position needs to be filled..." readonly="state not in ('draft', 'manager_approval')"/>
+                    </group>
+                    <group string="Rejection Notes" invisible="state not in ('manager_approval', 'hr_approval', 'rejected')">
+                        <field name="rejection_reason" placeholder="Provide rejection reason before clicking Reject" readonly="state == 'approved'"/>
+                    </group>
+
+                    <notebook>
+                        <page name="approval_log" string="Approval Log">
+                            <group>
+                                <group>
+                                    <field name="submission_date" readonly="1"/>
+                                    <field name="manager_approval_date" readonly="1"/>
+                                    <field name="manager_approved_by_id" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="hr_approval_date" readonly="1"/>
+                                    <field name="hr_approved_by_id" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter reload_on_post="True"/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_job_requisition_search" model="ir.ui.view">
+        <field name="name">hr.job.requisition.search</field>
+        <field name="model">hr.job.requisition</field>
+        <field name="arch" type="xml">
+            <search string="Search Job Requisitions">
+                <field name="name"/>
+                <field name="requested_job_title"/>
+                <field name="department_id"/>
+                <field name="requested_by_id"/>
+                <field name="manager_user_id"/>
+                <field name="hr_recruiter_id"/>
+                <field name="job_id"/>
+                <filter string="Pending" name="state_pending" domain="[('state', 'in', ('manager_approval', 'hr_approval'))]"/>
+                <filter string="Approved" name="state_approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Rejected" name="state_rejected" domain="[('state', '=', 'rejected')]"/>
+                <group>
+                    <filter string="State" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Manager" name="group_manager" context="{'group_by': 'manager_user_id'}"/>
+                    <filter string="HR Responsible" name="group_hr" context="{'group_by': 'hr_recruiter_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_job_requisition" model="ir.actions.act_window">
+        <field name="name">Job Requisitions</field>
+        <field name="res_model">hr.job.requisition</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_hr_job_requisition_search"/>
+        <field name="context">{'default_requested_by_id': uid, 'search_default_state_pending': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a job requisition and route it through manager and HR approvals.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_hr_job_requisition"
+              name="Job Requisitions"
+              parent="hr_recruitment.menu_crm_case_categ0_act_job"
+              action="action_hr_job_requisition"
+              sequence="4"
+             />
+
+              <!-- groups="hr_recruitment.group_hr_recruitment_interviewer,hr_recruitment.group_hr_recruitment_user" -->
+</odoo>

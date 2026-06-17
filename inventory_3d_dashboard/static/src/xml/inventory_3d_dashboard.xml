@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="inventory_3d_dashboard.Inventory3DDashboard" owl="1">
+        <div class="o_inv3d_dashboard" t-att-class="{'o_inv3d_loading': state.loading}">
+            <header class="o_inv3d_topbar">
+                <div class="o_inv3d_topbar_title">
+                    <span class="o_inv3d_kicker">Realtime Command Center</span>
+                    <h1>Inventory 3D Dashboard</h1>
+                    <p>Flow: 1) Select Warehouse 2) Select Location 3) View Product Quantities</p>
+                </div>
+                <div class="o_inv3d_topbar_actions">
+                    <span class="o_inv3d_live_pill">Live</span>
+                    <button type="button" class="btn btn-primary" t-on-click="() => this.loadData()">Sync Now</button>
+                </div>
+            </header>
+
+            <div class="o_inv3d_summary_cards">
+                <article><small>Warehouses</small><h4><t t-esc="summary.warehouseCount"/></h4></article>
+                <article><small>Locations</small><h4><t t-esc="summary.locationCount"/></h4></article>
+                <article><small>Products</small><h4><t t-esc="summary.productCount"/></h4></article>
+                <article><small>Total Qty</small><h4><t t-esc="summary.totalQty"/></h4></article>
+                <article><small>Updated At</small><h4><t t-esc="updatedAtLabel"/></h4></article>
+            </div>
+
+            <section class="o_inv3d_empty o_inv3d_empty_global" t-if="!hasData and !state.loading">
+                <h3>No inventory quantities are available to display.</h3>
+                <p>This dashboard shows internal locations where product quantity is not zero.</p>
+                <p>Try validating receipts/internal transfers or checking product stock to populate this view.</p>
+            </section>
+
+            <div class="o_inv3d_steps">
+                <section class="o_inv3d_panel">
+                    <div class="o_inv3d_panel_head">
+                        <h3>Step 1: Warehouses</h3>
+                        <span class="o_inv3d_panel_chip"><t t-esc="filteredWarehouseCards.length"/> / <t t-esc="warehouseCards.length"/> Nodes</span>
+                    </div>
+                    <div class="o_inv3d_panel_tools">
+                        <input
+                            type="text"
+                            class="o_inv3d_search_input"
+                            placeholder="Search warehouse or code..."
+                            t-att-value="state.warehouseQuery"
+                            t-on-input="(ev) => this.state.warehouseQuery = ev.target.value"
+                        />
+                    </div>
+                    <div class="o_inv3d_cards">
+                        <t t-foreach="filteredWarehouseCards" t-as="card" t-key="card.id">
+                            <article class="o_inv3d_card" t-att-class="{'active': currentWarehouse and currentWarehouse.id === card.id}" t-on-click="() => this.selectWarehouse(card.id)">
+                                <div class="o_inv3d_cube" t-att-style="'--h:' + Math.max(34, Math.min(160, Math.abs(card.qty) * 2.4)) + 'px'">
+                                    <div class="top"></div>
+                                    <div class="left"></div>
+                                    <div class="right"></div>
+                                </div>
+                                <h4><t t-esc="card.name"/></h4>
+                                <p>Code: <t t-esc="card.code"/></p>
+                                <div class="o_inv3d_stats"><span>Locations: <t t-esc="card.locations"/></span><span>Qty: <t t-esc="card.qty"/></span></div>
+                            </article>
+                        </t>
+                        <div class="o_inv3d_empty" t-if="!filteredWarehouseCards.length and warehouseCards.length">No warehouses match your search.</div>
+                        <div class="o_inv3d_empty" t-if="!warehouseCards.length">No warehouses found.</div>
+                    </div>
+                </section>
+
+                <section class="o_inv3d_panel">
+                    <div class="o_inv3d_panel_head">
+                        <h3>Step 2: Locations <span t-if="currentWarehouse">(<t t-esc="currentWarehouse.name"/>)</span></h3>
+                        <span class="o_inv3d_panel_chip"><t t-esc="filteredLocationRows.length"/> / <t t-esc="currentWarehouse ? currentWarehouse.locations.length : 0"/> Nodes</span>
+                    </div>
+                    <div class="o_inv3d_panel_tools">
+                        <input
+                            type="text"
+                            class="o_inv3d_search_input"
+                            placeholder="Search location path, qty, products..."
+                            t-att-value="state.locationQuery"
+                            t-on-input="(ev) => this.state.locationQuery = ev.target.value"
+                        />
+                    </div>
+                    <div class="o_inv3d_tree" t-if="filteredLocationRows.length">
+                        <t t-foreach="filteredLocationRows" t-as="row" t-key="row.id">
+                            <article
+                                class="o_inv3d_tree_row"
+                                t-att-class="{'active': currentLocation and currentLocation.id === row.id}"
+                                t-att-style="'--depth:' + row.depth"
+                                t-on-click="() => this.selectLocation(row.id)"
+                            >
+                                <button
+                                    type="button"
+                                    class="o_inv3d_tree_toggle"
+                                    t-if="row.hasChildren"
+                                    t-att-class="{'is_open': row.expanded}"
+                                    t-on-click.stop="() => this.toggleLocationExpanded(row.id)"
+                                >
+                                    >
+                                </button>
+                                <span class="o_inv3d_tree_toggle o_inv3d_tree_toggle_empty" t-else="">-</span>
+                                <div class="o_inv3d_tree_label">
+                                    <h4><t t-esc="row.name"/></h4>
+                                    <p><t t-esc="row.completeName"/></p>
+                                </div>
+                                <div class="o_inv3d_tree_meta">
+                                    <span>Products: <t t-esc="row.products"/></span>
+                                    <span>Qty: <t t-esc="row.qty"/></span>
+                                </div>
+                            </article>
+                        </t>
+                    </div>
+                    <div class="o_inv3d_empty" t-if="!filteredLocationRows.length and locationTreeRows.length">No locations match your search.</div>
+                    <div class="o_inv3d_empty" t-if="!locationTreeRows.length">No locations found for this warehouse.</div>
+                </section>
+            </div>
+
+            <section class="o_inv3d_products_panel">
+                <div class="o_inv3d_panel_head">
+                    <h3>Step 3: Products in Selected Location</h3>
+                    <span class="o_inv3d_panel_chip"><t t-esc="filteredProductRows.length"/> / <t t-esc="productRows.length"/> SKUs</span>
+                </div>
+                <div class="o_inv3d_panel_tools">
+                    <input
+                        type="text"
+                        class="o_inv3d_search_input"
+                        placeholder="Search product, reference, location..."
+                        t-att-value="state.productQuery"
+                        t-on-input="(ev) => this.state.productQuery = ev.target.value"
+                    />
+                </div>
+                <p class="o_inv3d_context" t-if="currentLocation">
+                    Location: <strong><t t-esc="currentLocation.complete_name"/></strong>
+                </p>
+                <p class="o_inv3d_context" t-if="state.lastError">Error: <t t-esc="state.lastError"/></p>
+                <div class="o_inv3d_table_wrap" t-if="filteredProductRows.length">
+                    <table class="table table-sm o_inv3d_table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Reference</th>
+                                <th>Location</th>
+                                <th>Qty</th>
+                                <th>UoM</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="filteredProductRows" t-as="row" t-key="row.key">
+                                <td><t t-esc="row.name"/></td>
+                                <td><t t-esc="row.reference"/></td>
+                                <td><t t-esc="row.location"/></td>
+                                <td><t t-esc="row.qty"/></td>
+                                <td><t t-esc="row.uom"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="o_inv3d_empty" t-if="!filteredProductRows.length and productRows.length">No products match your search.</div>
+                <div class="o_inv3d_empty" t-if="!productRows.length">No products for selected location.</div>
+            </section>
+        </div>
+    </t>
+</templates>

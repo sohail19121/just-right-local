@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+   <record id="view_boe_log_search" model="ir.ui.view">
+    <field name="name">boe.log.search</field>
+    <field name="model">boe.log</field>
+    <field name="arch" type="xml">
+        <search string="BOE Logs">
+
+            <!-- Search Fields -->
+            <field name="name"/>
+            <field name="boe_number"/>
+            <field name="customs_broker_id"/>
+            <field name="boe_date"/>
+
+            <!-- Filters -->
+            <filter string="Submitted" name="filter_submitted" domain="[('state', '=', 'submitted')]"/>
+            <filter string="Approved" name="filter_approved" domain="[('state', '=', 'approved')]"/>
+            <filter string="Closed" name="filter_closed" domain="[('state', '=', 'closed')]"/>
+
+            <!-- Group By Filters (NO <group> BLOCK) -->
+            <filter string="Group by Type" name="group_boe_type" context="{'group_by': 'boe_type_id'}"/>
+            <filter string="Group by State" name="group_state" context="{'group_by': 'state'}"/>
+            <filter string="Group by Broker" name="group_broker" context="{'group_by': 'customs_broker_id'}"/>
+
+            <!-- Search Panel (LAST) -->
+            <searchpanel>
+                <field name="boe_type_id"/>
+                <field name="state"/>
+                <field name="company_id"/>
+            </searchpanel>
+
+        </search>
+    </field>
+</record>
+
+    <record id="view_boe_log_list" model="ir.ui.view">
+        <field name="name">boe.log.list</field>
+        <field name="model">boe.log</field>
+        <field name="arch" type="xml">
+            <list string="BOE Logs"
+                  decoration-muted="state == 'draft'"
+                  decoration-info="state == 'submitted'"
+                  decoration-success="state == 'approved'"
+                  decoration-danger="state == 'rejected'"
+                  decoration-bf="state == 'closed'">
+                <field name="boe_number"/>
+                <field name="boe_date"/>
+                <field name="boe_type_id"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_boe_log_form" model="ir.ui.view">
+        <field name="name">boe.log.form</field>
+        <field name="model">boe.log</field>
+        <field name="arch" type="xml">
+            <form string="BOE Log">
+                <header>
+                    <button name="action_submit" string="Submit" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object" class="oe_highlight" invisible="state != 'submitted'"/>
+                    <button name="action_reject" string="Reject" type="object" invisible="state not in ('draft', 'submitted')"/>
+                    <button name="action_close" string="Close" type="object" invisible="state != 'approved'"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+                    <button name="action_print_report" string="Print Report" type="object" class="btn-secondary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,rejected,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_open_related_audit_logs" class="oe_stat_button" icon="fa-balance-scale" invisible="audit_log_count == 0">
+                            <field name="audit_log_count" widget="statinfo" string="Customs Audits"/>
+                        </button>
+                        <button type="object" name="action_open_shipment" class="oe_stat_button" icon="fa-ship" invisible="not shipment_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Shipment</span>
+                            </div>
+                        </button>
+                        <button type="object" name="action_open_sale_order" class="oe_stat_button" icon="fa-shopping-cart" invisible="boe_direction != 'export' or not sale_order_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Sale Order</span>
+                            </div>
+                        </button>
+                        <button type="object" name="action_open_purchase_order" class="oe_stat_button" icon="fa-shopping-bag" invisible="boe_direction != 'import' or not purchase_order_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Purchase Order</span>
+                            </div>
+                        </button>
+                        <button type="object" name="action_open_invoice" class="oe_stat_button" icon="fa-file-text-o" invisible="not invoice_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Invoice / Bill</span>
+                            </div>
+                        </button>
+                        <button type="object" name="action_open_logistics_documents" class="oe_stat_button" icon="fa-folder-open">
+                            <field name="document_count" widget="statinfo" string="Documents"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="boe_number" string="BOE Number"/>
+                        <h1>
+                            <field name="boe_number" nolabel="1"/>
+                        </h1>
+                    </div>
+                    <group col="2">
+                        <group>
+                            <field name="boe_type_id"/>
+                            <field name="shipment_type"/>
+                            <field name="boe_direction" invisible="1"/>
+                            <field name="boe_date"/>
+                            <field name="customs_authority"/>
+                        </group>
+                        <group>
+                            <field name="customs_broker_id"/>
+                            <field name="company_id"/>
+                            <field name="currency_id"/>
+                            <field name="incoterm_id"/>
+                            <field name="incoterm_location"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Line Items">
+                            <field name="product_ids" context="{'default_boe_id': id}" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="hs_code"/>
+                                    <field name="country_of_origin"/>
+                                    <field name="unit_value"/>
+                                    <field name="total_value" readonly="1"/>
+                                    <field name="uom_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Logistics Details">
+                            <group>
+                                <group>
+                                    <field name="shipment_type" invisible="1"/>
+                                    <field name="port_of_entry"/>
+                                    <field name="port_of_exit"/>
+                                    <field name="vessel_name" invisible="shipment_type not in ('export_sea', 'import_sea')"/>
+                                    <field name="flight_number" invisible="shipment_type not in ('export_air', 'import_air')"/>
+                                    <field name="vehicle_number" invisible="shipment_type not in ('export_land', 'import_land')"/>
+                                    <field name="driver_name" invisible="shipment_type not in ('export_land', 'import_land')"/>
+                                </group>
+                                <group>
+                                    <field name="bl_number"/>
+                                    <field name="container_numbers" invisible="shipment_type not in ('export_sea', 'import_sea')"/>
+                                    <field name="remarks"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Linked Records">
+                            <group col="2">
+                                <group>
+                                    <field name="shipment_id" readonly="1" invisible="not shipment_id"/>
+                                    <field name="picking_id" readonly="1" invisible="not picking_id"/>
+                                    <field name="sale_order_id" readonly="1" invisible="boe_direction != 'export' or not sale_order_id"/>
+                                    <field name="purchase_order_id" readonly="1" invisible="boe_direction != 'import' or not purchase_order_id"/>
+                                </group>
+                                <group>
+                                    <field name="invoice_id" readonly="1" invisible="not invoice_id"/>
+                                    <field name="related_audit_log_ids" string="Customs Audits" widget="many2many_tags" readonly="1" invisible="audit_log_count == 0"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter reload_on_post="True"/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_boe_log_pivot" model="ir.ui.view">
+        <field name="name">boe.log.pivot</field>
+        <field name="model">boe.log</field>
+        <field name="arch" type="xml">
+            <pivot string="BOE Analysis">
+                <field name="boe_type_id" type="row"/>
+                <field name="customs_broker_id" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_boe_log_graph" model="ir.ui.view">
+        <field name="name">boe.log.graph</field>
+        <field name="model">boe.log</field>
+        <field name="arch" type="xml">
+            <graph string="BOE Count" type="bar">
+                <field name="boe_type_id"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_boe_log" model="ir.actions.act_window">
+        <field name="name">BOE Logs</field>
+        <field name="res_model">boe.log</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="search_view_id" ref="customs_logistics_manager.view_boe_log_search"/>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">Create the first bill of entry or exit log.</p>
+        </field>
+    </record>
+
+    <record id="action_bill_of_entry_log" model="ir.actions.act_window">
+        <field name="name">Bill of Entry</field>
+        <field name="res_model">boe.log</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="search_view_id" ref="customs_logistics_manager.view_boe_log_search"/>
+        <field name="domain">[('boe_type_id.boe_direction', '=', 'import')]</field>
+        <field name="context">{'default_boe_direction': 'import'}</field>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">Create the first bill of entry log.</p>
+        </field>
+    </record>
+
+    <record id="action_bill_of_exit_log" model="ir.actions.act_window">
+        <field name="name">Bill of Exit</field>
+        <field name="res_model">boe.log</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="search_view_id" ref="customs_logistics_manager.view_boe_log_search"/>
+        <field name="domain">[('boe_type_id.boe_direction', '=', 'export')]</field>
+        <field name="context">{'default_boe_direction': 'export'}</field>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">Create the first bill of exit log.</p>
+        </field>
+    </record>
+</odoo>

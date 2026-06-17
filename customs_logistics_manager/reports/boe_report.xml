@@ -1,0 +1,438 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_boe_log" model="ir.actions.report">
+        <field name="name">BOE Summary</field>
+        <field name="model">boe.log</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">customs_logistics_manager.report_boe_log_document</field>
+        <field name="report_file">customs_logistics_manager.report_boe_log_document</field>
+        <field name="print_report_name">'BOE - %s' % (object.boe_number or object.name or '')</field>
+        <field name="binding_model_id" ref="model_boe_log"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_boe_log_document">
+        <t t-call="web.html_container">
+
+            <!-- CSS lives here — no asset bundle inheritance required in Odoo 19 -->
+            <style>
+                .page {
+                    font-family: 'DejaVu Sans', 'Helvetica Neue', Arial, sans-serif;
+                    font-size: 10.8px;
+                    color: #1f2937;
+                    line-height: 1.45;
+                    background: #ffffff;
+                }
+                .page .text-muted {
+                    color: #6b7280 !important;
+                }
+                .boe-header {
+                    background: #f7faff;
+                    border: 1px solid #d7e3fb;
+                    border-radius: 10px;
+                    padding: 16px 18px 12px;
+                }
+                .boe-header .row {
+                    margin: 0;
+                }
+                .boe-title {
+                    font-size: 22px;
+                    font-weight: 700;
+                    color: #102a5c;
+                    letter-spacing: 0.2px;
+                }
+                .boe-subtitle {
+                    font-size: 10px;
+                    color: #6b7280;
+                    text-transform: uppercase;
+                    letter-spacing: 1.4px;
+                    font-weight: 600;
+                }
+                .boe-divider {
+                    border: none;
+                    border-top: 2px solid #b9cbed;
+                    opacity: 1;
+                }
+                .boe-badge {
+                    display: inline-block;
+                    min-width: 130px;
+                    text-align: right;
+                    background: #ffffff;
+                    border: 1px solid #c7d4f5;
+                    border-radius: 8px;
+                    padding: 8px 12px 7px;
+                    box-shadow: inset 0 0 0 1px #edf3ff;
+                }
+                .badge-label {
+                    display: block;
+                    font-size: 8.5px;
+                    text-transform: uppercase;
+                    letter-spacing: 1.1px;
+                    color: #6b7280;
+                    margin-bottom: 3px;
+                }
+                .badge-value {
+                    display: block;
+                    font-size: 13px;
+                    font-weight: 700;
+                    color: #102a5c;
+                    text-transform: capitalize;
+                }
+                .section-block {
+                    page-break-inside: avoid;
+                    border: 1px solid #d9e3f7;
+                    border-radius: 10px;
+                    overflow: hidden;
+                    background: #ffffff;
+                    box-shadow: inset 0 0 0 1px #f5f8ff;
+                }
+                .section-header {
+                    margin-bottom: 0;
+                    padding: 10px 14px;
+                    background: #eef4ff;
+                    border-bottom: 1px solid #d9e3f7;
+                }
+                .section-number {
+                    display: inline-block;
+                    width: 24px;
+                    height: 24px;
+                    background: #102a5c;
+                    color: #ffffff;
+                    font-size: 9px;
+                    font-weight: 700;
+                    border-radius: 5px;
+                    text-align: center;
+                    line-height: 24px;
+                    letter-spacing: 0.7px;
+                    margin-right: 8px;
+                    vertical-align: middle;
+                }
+                .section-title {
+                    display: inline-block;
+                    font-size: 12px;
+                    font-weight: 700;
+                    color: #102a5c;
+                    text-transform: uppercase;
+                    letter-spacing: 0.9px;
+                    vertical-align: middle;
+                }
+                .info-table,
+                .line-table,
+                .duty-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    table-layout: fixed;
+                }
+                .info-table th,
+                .info-table td {
+                    padding: 8px 10px;
+                    vertical-align: middle;
+                    font-size: 10.5px;
+                }
+                .info-table td,
+                .line-table td,
+                .duty-table td {
+                    word-wrap: break-word;
+                }
+                .field-label {
+                    background-color: #f6f9ff !important;
+                    color: #374151;
+                    font-weight: 600;
+                    white-space: nowrap;
+                    text-transform: uppercase;
+                    letter-spacing: 0.35px;
+                    font-size: 9.2px;
+                }
+                .field-value {
+                    color: #111827;
+                    background-color: #ffffff !important;
+                    font-weight: 500;
+                }
+                .line-table th,
+                .line-table td {
+                    padding: 7px 8px;
+                    vertical-align: middle;
+                    font-size: 10px;
+                }
+                .line-header-row th {
+                    background-color: #102a5c !important;
+                    color: #ffffff !important;
+                    font-size: 9.5px;
+                    text-transform: uppercase;
+                    letter-spacing: 0.6px;
+                    font-weight: 600;
+                }
+                .line-table tbody td {
+                    border-top: 1px solid #e6ebf8;
+                }
+                .line-table tbody tr:nth-child(even) td {
+                    background-color: #f9fbff;
+                }
+                .line-table tbody tr:first-child td {
+                    border-top: none;
+                }
+                .duty-table th,
+                .duty-table td {
+                    padding: 8px 10px;
+                    font-size: 10.5px;
+                    vertical-align: middle;
+                }
+                .duty-table .field-label {
+                    width: 58%;
+                    background-color: #f6f9ff !important;
+                    font-weight: 600;
+                    color: #374151;
+                }
+                .total-row td,
+                .total-row th {
+                    background-color: #e8f0ff !important;
+                    font-weight: 700 !important;
+                    font-size: 11px !important;
+                    border-top: 2px solid #102a5c !important;
+                }
+                .remarks-box {
+                    border: 1px solid #d7e3fb;
+                    border-radius: 8px;
+                    padding: 12px;
+                    height: 100%;
+                    min-height: 122px;
+                    background: #f9fbff;
+                    box-shadow: inset 0 0 0 1px #eef4ff;
+                }
+                .remarks-label {
+                    font-size: 8.8px;
+                    text-transform: uppercase;
+                    letter-spacing: 1.1px;
+                    color: #6b7280;
+                    font-weight: 600;
+                    margin-bottom: 8px;
+                }
+                .remarks-content {
+                    font-size: 10.5px;
+                    color: #374151;
+                    line-height: 1.55;
+                    white-space: pre-line;
+                }
+                .boe-footer {
+                    border-top: 1px solid #d9e3f7;
+                    padding-top: 18px;
+                }
+                .signature-line {
+                    border-bottom: 1.5px solid #4b5563;
+                    margin: 0 18px 8px;
+                    height: 38px;
+                }
+                .signature-label {
+                    font-size: 9.5px;
+                    text-transform: uppercase;
+                    letter-spacing: 0.8px;
+                    color: #6b7280;
+                    font-weight: 600;
+                }
+                .footer-note {
+                    font-size: 9px;
+                    color: #6b7280;
+                    border-top: 1px dashed #d9e3f7;
+                    padding-top: 10px;
+                    margin-top: 16px;
+                }
+                .table-bordered th,
+                .table-bordered td {
+                    border-color: #d9e3f7 !important;
+                }
+                .table {
+                    margin-bottom: 0;
+                }
+            </style>
+
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <t t-set="incoterm_name" t-value="doc.incoterm_id and (doc.incoterm_id.code or doc.incoterm_id.display_name) or '—'"/>
+                    <t t-set="is_sea" t-value="doc.shipment_type in ('export_sea', 'import_sea')"/>
+                    <t t-set="is_air" t-value="doc.shipment_type in ('export_air', 'import_air')"/>
+                    <t t-set="is_land" t-value="doc.shipment_type in ('export_land', 'import_land')"/>
+                    <div class="page">
+
+                        <!-- REPORT HEADER -->
+                        <div class="boe-header mb-4">
+                            <div class="row align-items-center">
+                                <div class="col-8">
+                                    <h2 class="boe-title mb-1">Bill of Entry Summary</h2>
+                                    <p class="boe-subtitle text-muted mb-0">Customs Clearance Document</p>
+                                </div>
+                                <div class="col-4 text-end">
+                                    <div class="boe-badge">
+                                        <span class="badge-label">BOE Type</span>
+                                        <span class="badge-value"><t t-esc="doc.boe_type_id.display_name or 'N/A'"/></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr class="boe-divider mt-2 mb-0"/>
+                        </div>
+
+                        <!-- SECTION 1 – BOE IDENTIFICATION -->
+                        <div class="section-block mb-4">
+                            <div class="section-header">
+                                <span class="section-number">01</span>
+                                <span class="section-title">BOE Identification</span>
+                            </div>
+                            <table class="table table-sm table-bordered info-table">
+                                <tbody>
+                                    <tr>
+                                        <th class="field-label" style="width:20%">BOE Reference</th>
+                                        <td class="field-value" style="width:30%"><span t-field="doc.name"/></td>
+                                        <th class="field-label" style="width:20%">BOE Number</th>
+                                        <td class="field-value" style="width:30%"><span t-field="doc.boe_number"/></td>
+                                    </tr>
+                                    <tr>
+                                        <th class="field-label">BOE Date</th>
+                                        <td class="field-value"><span t-field="doc.boe_date"/></td>
+                                        <th class="field-label">Customs Authority</th>
+                                        <td class="field-value"><span t-field="doc.customs_authority"/></td>
+                                    </tr>
+                                    <tr>
+                                        <th class="field-label">Customs Broker</th>
+                                        <td class="field-value"><span t-field="doc.customs_broker_id"/></td>
+                                        <th class="field-label">BOE Type</th>
+                                        <td class="field-value"><span t-field="doc.boe_type_id"/></td>
+                                    </tr>
+                                    <tr>
+                                        <th class="field-label">Incoterm</th>
+                                        <td class="field-value"><span t-esc="incoterm_name"/></td>
+                                        <th class="field-label">Incoterm Location</th>
+                                        <td class="field-value"><span t-esc="doc.incoterm_location or '—'"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- SECTION 2 – SHIPMENT &amp; TRANSPORT DETAILS -->
+                        <div class="section-block mb-4">
+                            <div class="section-header">
+                                <span class="section-number">02</span>
+                                <span class="section-title">Shipment &amp; Transport Details</span>
+                            </div>
+                            <table class="table table-sm table-bordered info-table">
+                                <tbody>
+                                    <tr>
+                                        <th class="field-label" style="width:20%">Port of Entry</th>
+                                        <td class="field-value" style="width:30%"><span t-field="doc.port_of_entry"/></td>
+                                        <th class="field-label" style="width:20%">Port of Exit</th>
+                                        <td class="field-value" style="width:30%"><span t-field="doc.port_of_exit"/></td>
+                                    </tr>
+                                    <tr>
+                                        <th class="field-label">Shipment Type</th>
+                                        <td class="field-value"><span t-field="doc.shipment_type"/></td>
+                                        <th class="field-label">B/L Number</th>
+                                        <td class="field-value"><span t-esc="doc.bl_number or '—'"/></td>
+                                    </tr>
+                                    <tr t-if="is_sea">
+                                        <th class="field-label">Vessel Name</th>
+                                        <td class="field-value"><span t-esc="doc.vessel_name or '—'"/></td>
+                                        <th class="field-label">Container Numbers</th>
+                                        <td class="field-value"><span t-esc="doc.container_numbers or '—'"/></td>
+                                    </tr>
+                                    <tr t-if="is_air">
+                                        <th class="field-label">Flight Number</th>
+                                        <td class="field-value"><span t-esc="doc.flight_number or '—'"/></td>
+                                        <th class="field-label"></th>
+                                        <td class="field-value"></td>
+                                    </tr>
+                                    <tr t-if="is_land">
+                                        <th class="field-label">Vehicle Number</th>
+                                        <td class="field-value"><span t-esc="doc.vehicle_number or '—'"/></td>
+                                        <th class="field-label">Driver Name</th>
+                                        <td class="field-value"><span t-esc="doc.driver_name or '—'"/></td>
+                                    </tr>
+                                    <tr t-if="not (is_sea or is_air or is_land)">
+                                        <th class="field-label">Vessel Name</th>
+                                        <td class="field-value"><span t-esc="doc.vessel_name or '—'"/></td>
+                                        <th class="field-label">Flight Number</th>
+                                        <td class="field-value"><span t-esc="doc.flight_number or '—'"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- SECTION 3 – PRODUCT LINE ITEMS -->
+                        <div class="section-block mb-4">
+                            <div class="section-header">
+                                <span class="section-number">03</span>
+                                <span class="section-title">Product Line Items</span>
+                            </div>
+                            <table class="table table-sm table-bordered line-table">
+                                <thead>
+                                    <tr class="line-header-row">
+                                        <th style="width:5%">#</th>
+                                        <th style="width:34%">Product</th>
+                                        <th style="width:12%">HS Code</th>
+                                        <th style="width:15%">Origin</th>
+                                        <th class="text-end" style="width:16%">Unit Value</th>
+                                        <th class="text-end" style="width:16%">Total Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="doc.product_ids" t-as="line">
+                                        <td class="text-center text-muted" style="font-size:10px;">
+                                            <t t-esc="line_index + 1"/>
+                                        </td>
+                                        <td><strong><span t-field="line.product_id"/></strong></td>
+                                        <td><span t-esc="line.hs_code or '—'"/></td>
+                                        <td><span t-esc="line.country_of_origin.name or '—'"/></td>
+                                        <td class="text-end"><span t-field="line.unit_value"/></td>
+                                        <td class="text-end">
+                                            <strong><span t-field="line.total_value"/></strong>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="not doc.product_ids">
+                                        <td colspan="6" class="text-center text-muted" style="padding:16px;">
+                                            No product lines found.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- SECTION 4 – REMARKS -->
+                        <div class="section-block mb-4">
+                            <div class="section-header">
+                                <span class="section-number">04</span>
+                                <span class="section-title">Remarks</span>
+                            </div>
+                            <div class="remarks-box">
+                                <div class="remarks-label">Remarks</div>
+                                <div class="remarks-content">
+                                    <span t-field="doc.remarks" t-if="doc.remarks"/>
+                                    <span class="text-muted" t-if="not doc.remarks">—</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- FOOTER – SIGNATURES -->
+                        <div class="boe-footer mt-5">
+                            <div class="row">
+                                <div class="col-4 text-center">
+                                    <div class="signature-line"/>
+                                    <div class="signature-label">Customs Broker</div>
+                                </div>
+                                <div class="col-4 text-center">
+                                    <div class="signature-line"/>
+                                    <div class="signature-label">Authorised Signatory</div>
+                                </div>
+                                <div class="col-4 text-center">
+                                    <div class="signature-line"/>
+                                    <div class="signature-label">Customs Officer</div>
+                                </div>
+                            </div>
+                            <div class="footer-note mt-3 text-center text-muted">
+                                This is a computer-generated document. Generated on
+                                <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d %B %Y at %H:%M')"/>
+                            </div>
+                        </div>
+
+                    </div><!-- /page -->
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

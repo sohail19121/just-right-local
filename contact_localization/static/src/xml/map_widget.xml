@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="contact_localization.MapPreviewWidget">
+        <div class="o_field_map_preview">
+            <t t-if="hasCoords">
+                <div t-ref="mapContainer"
+                     style="height: 300px; width: 100%; border-radius: 8px; border: 1px solid #dee2e6; margin-top: 8px;"/>
+            </t>
+            <t t-else="">
+                <div class="text-muted small mt-1" style="padding: 8px 0;">
+                    <i class="fa fa-map-marker me-1"/>
+                    Fill in latitude and longitude to preview the location on map.
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

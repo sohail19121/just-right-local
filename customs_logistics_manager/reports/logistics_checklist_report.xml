@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_logistics_summary" model="ir.actions.report">
+        <field name="name">Shipment Report</field>
+        <field name="model">shipment.portal.record</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">customs_logistics_manager.report_logistics_summary_document</field>
+        <field name="report_file">customs_logistics_manager.report_logistics_summary_document</field>
+        <field name="print_report_name">'Shipment Report - %s' % (object.name or '')</field>
+        <field name="binding_model_id" ref="model_shipment_portal_record"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_logistics_summary_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <t t-set="invoice_names" t-value="', '.join(doc.invoice_ids.mapped('name')) if doc.invoice_ids else '—'"/>
+                    <t t-set="audit_names" t-value="', '.join(doc.customs_audit_log_ids.mapped('name')) if doc.customs_audit_log_ids else '—'"/>
+                    <t t-set="boe_names" t-value="', '.join(doc.boe_log_ids.mapped('boe_number')) if doc.boe_log_ids else '—'"/>
+                    <t t-set="gatepass_names" t-value="', '.join(doc.gatepass_ids.mapped('name')) if doc.gatepass_ids else '—'"/>
+                    <t t-set="from_location" t-value="', '.join(part for part in [doc.port_of_loading or False, doc.port_of_loading_country_id.name if doc.port_of_loading_country_id else False] if part) or '—'"/>
+                    <t t-set="to_location" t-value="', '.join(part for part in [doc.port_of_discharge or False, doc.port_of_discharge_country_id.name if doc.port_of_discharge_country_id else False] if part) or '—'"/>
+                    <t t-set="incoterm_name" t-value="doc.incoterm_id and (doc.incoterm_id.code or doc.incoterm_id.display_name) or '—'"/>
+                    <t t-set="is_sea" t-value="doc.shipment_type in ('export_sea', 'import_sea')"/>
+                    <t t-set="is_air" t-value="doc.shipment_type in ('export_air', 'import_air')"/>
+                    <t t-set="is_land" t-value="doc.shipment_type in ('export_land', 'import_land')"/>
+                    
+                    <div style="font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; color: #0F172A; line-height: 1.5; background-color: #ffffff; padding: 0 5px;">
+                        
+                        <table style="width: 100%; border-collapse: collapse; border-bottom: 3px solid #1E3A8A; padding-bottom: 12px; margin-bottom: 25px;">
+                            <tr>
+                                <td style="padding: 0 0 10px 0; vertical-align: bottom;">
+                                    <div style="font-size: 28px; font-weight: 800; color: #1E3A8A; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.1;">Shipment Report</div>
+                                    <div style="font-size: 10px; color: #64748B; text-transform: uppercase; letter-spacing: 2px; font-weight: 600; margin-top: 4px;">Logistics Movement Summary</div>
+                                </td>
+                                <td style="text-align: right; vertical-align: bottom; padding: 0 0 10px 0;">
+                                    <div style="background-color: #F8FAFC; padding: 8px 16px; border: 1px solid #E2E8F0; border-radius: 6px; display: inline-block; text-align: left;">
+                                        <div style="font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: #64748B; font-weight: 700; margin-bottom: 2px;">Shipment Reference</div>
+                                        <div style="font-size: 14px; font-weight: 700; color: #1E3A8A;"><span t-field="doc.name"/></div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <table style="width: 100%; border-collapse: separate; border-spacing: 10px 0px; margin-bottom: 30px; margin-left: -10px; margin-right: -10px;">
+                            <tr>
+                                <td style="width: 25%; background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 12px; vertical-align: top;">
+                                    <div style="font-size: 9px; text-transform: uppercase; letter-spacing: 0.8px; color: #64748B; font-weight: 700; margin-bottom: 4px;">Shipment Type</div>
+                                    <div style="font-size: 13px; font-weight: 700; color: #0F172A;"><span t-field="doc.shipment_type"/></div>
+                                </td>
+                                <td style="width: 25%; background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 12px; vertical-align: top;">
+                                    <div style="font-size: 9px; text-transform: uppercase; letter-spacing: 0.8px; color: #64748B; font-weight: 700; margin-bottom: 4px;">Status</div>
+                                    <div style="font-size: 13px; font-weight: 700; color: #1E3A8A; text-transform: capitalize;"><span t-field="doc.state"/></div>
+                                </td>
+                                <td style="width: 25%; background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 12px; vertical-align: top;">
+                                    <div style="font-size: 9px; text-transform: uppercase; letter-spacing: 0.8px; color: #64748B; font-weight: 700; margin-bottom: 4px;">Invoice Exposure</div>
+                                    <div style="font-size: 14px; font-weight: 700; color: #0F172A;"><span t-field="doc.total_invoice_amount"/></div>
+                                </td>
+                                <td style="width: 25%; background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 12px; vertical-align: top;">
+                                    <div style="font-size: 9px; text-transform: uppercase; letter-spacing: 0.8px; color: #64748B; font-weight: 700; margin-bottom: 4px;">Total Charges</div>
+                                    <div style="font-size: 14px; font-weight: 700; color: #1E3A8A;"><span t-field="doc.charge_total"/></div>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <div style="page-break-inside: avoid; margin-bottom: 25px;">
+                            <div style="font-size: 12px; font-weight: 700; color: #1E3A8A; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; border-bottom: 2px solid #E2E8F0; padding-bottom: 5px;">
+                                <span style="color: #64748B; font-weight: 800; margin-right: 5px;">01 /</span> Shipment Overview
+                            </div>
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tbody>
+                                    <tr>
+                                        <th style="width: 20%; padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">Customer / Vendor</th>
+                                        <td style="width: 30%; padding: 9px 12px; border: 1px solid #E2E8F0; font-weight: 500;"><span t-esc="doc.partner_id.display_name if doc.partner_id else '—'"/></td>
+                                        <th style="width: 20%; padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">Responsible Person</th>
+                                        <td style="width: 30%; padding: 9px 12px; border: 1px solid #E2E8F0; font-weight: 500;"><span t-esc="doc.responsible_id.display_name if doc.responsible_id else '—'"/></td>
+                                    </tr>
+                                    <tr>
+                                        <th style="padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">Company</th>
+                                        <td style="padding: 9px 12px; border: 1px solid #E2E8F0;"><span t-esc="doc.company_id.display_name if doc.company_id else '—'"/></td>
+                                        <th style="padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">Currency</th>
+                                        <td style="padding: 9px 12px; border: 1px solid #E2E8F0;"><span t-esc="doc.currency_id.display_name if doc.currency_id else '—'"/></td>
+                                    </tr>
+                                    <tr t-if="is_sea">
+                                        <th style="padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">Container Number</th>
+                                        <td style="padding: 9px 12px; border: 1px solid #E2E8F0;"><span t-esc="doc.container_number or '—'"/></td>
+                                        <th style="padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">Vessel Name</th>
+                                        <td style="padding: 9px 12px; border: 1px solid #E2E8F0;"><span t-esc="doc.vessel_name or '—'"/></td>
+                                    </tr>
+                                    <tr t-if="is_air">
+                                        <th style="padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">Flight Number</th>
+                                        <td style="padding: 9px 12px; border: 1px solid #E2E8F0;"><span t-esc="doc.flight_number or '—'"/></td>
+                                        <th style="padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">Mode</th>
+                                        <td style="padding: 9px 12px; border: 1px solid #E2E8F0;">Air</td>
+                                    </tr>
+                                    <tr t-if="is_land">
+                                        <th style="padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">Vehicle Number</th>
+                                        <td style="padding: 9px 12px; border: 1px solid #E2E8F0;"><span t-esc="doc.vehicle_number or '—'"/></td>
+                                        <th style="padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">Driver Name</th>
+                                        <td style="padding: 9px 12px; border: 1px solid #E2E8F0;"><span t-esc="doc.driver_name or '—'"/></td>
+                                    </tr>
+                                    <tr>
+                                        <th style="padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">ETD</th>
+                                        <td style="padding: 9px 12px; border: 1px solid #E2E8F0;"><span t-esc="doc.etd or '—'"/></td>
+                                        <th style="padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">ETA</th>
+                                        <td style="padding: 9px 12px; border: 1px solid #E2E8F0;"><span t-esc="doc.eta or '—'"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div style="page-break-inside: avoid; margin-bottom: 25px;">
+                            <div style="font-size: 12px; font-weight: 700; color: #1E3A8A; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; border-bottom: 2px solid #E2E8F0; padding-bottom: 5px;">
+                                <span style="color: #64748B; font-weight: 800; margin-right: 5px;">02 /</span> Route &amp; Commercial Controls
+                            </div>
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tbody>
+                                    <tr>
+                                        <th style="width: 20%; padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">Origin</th>
+                                        <td style="width: 30%; padding: 9px 12px; border: 1px solid #E2E8F0;"><span t-esc="from_location"/></td>
+                                        <th style="width: 20%; padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">Destination</th>
+                                        <td style="width: 30%; padding: 9px 12px; border: 1px solid #E2E8F0;"><span t-esc="to_location"/></td>
+                                    </tr>
+                                    <tr>
+                                        <th style="padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">Payment Status</th>
+                                        <td style="padding: 9px 12px; border: 1px solid #E2E8F0;"><span t-field="doc.payment_status"/></td>
+                                        <th style="padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">Payment Term</th>
+                                        <td style="padding: 9px 12px; border: 1px solid #E2E8F0;"><span t-esc="doc.payment_term_id.display_name if doc.payment_term_id else '—'"/></td>
+                                    </tr>
+                                    <tr>
+                                        <th style="padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">Payment Due Date</th>
+                                        <td style="padding: 9px 12px; border: 1px solid #E2E8F0;"><span t-esc="doc.payment_due_date or '—'"/></td>
+                                        <th style="padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">Invoices / Bills</th>
+                                        <td style="padding: 9px 12px; border: 1px solid #E2E8F0;"><span t-esc="invoice_names"/></td>
+                                    </tr>
+                                    <tr>
+                                        <th style="padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">Incoterm</th>
+                                        <td style="padding: 9px 12px; border: 1px solid #E2E8F0;"><span t-esc="incoterm_name"/></td>
+                                        <th style="padding: 9px 12px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 10px; text-transform: uppercase; border: 1px solid #E2E8F0;">Incoterm Location</th>
+                                        <td style="padding: 9px 12px; border: 1px solid #E2E8F0;"><span t-esc="doc.incoterm_location or '—'"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div style="page-break-inside: avoid; margin-bottom: 25px;">
+                            <div style="font-size: 12px; font-weight: 700; color: #1E3A8A; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; border-bottom: 2px solid #E2E8F0; padding-bottom: 5px;">
+                                <span style="color: #64748B; font-weight: 800; margin-right: 5px;">03 /</span> Product Line Items
+                            </div>
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr style="background-color: #1E3A8A; color: #ffffff;">
+                                        <th style="width: 5%; padding: 10px; font-size: 10px; text-transform: uppercase; font-weight: 700; border: 1px solid #1E3A8A; text-align: center;">#</th>
+                                        <th style="width: 25%; padding: 10px; font-size: 10px; text-transform: uppercase; font-weight: 700; border: 1px solid #1E3A8A;">Product</th>
+                                        <th style="width: 25%; padding: 10px; font-size: 10px; text-transform: uppercase; font-weight: 700; border: 1px solid #1E3A8A;">Description</th>
+                                        <th style="width: 15%; padding: 10px; font-size: 10px; text-transform: uppercase; font-weight: 700; border: 1px solid #1E3A8A;">HS Code</th>
+                                        <th style="width: 10%; padding: 10px; font-size: 10px; text-transform: uppercase; font-weight: 700; border: 1px solid #1E3A8A; text-align: right;">Qty</th>
+                                        <th style="width: 10%; padding: 10px; font-size: 10px; text-transform: uppercase; font-weight: 700; border: 1px solid #1E3A8A;">UoM</th>
+                                        <th style="width: 10%; padding: 10px; font-size: 10px; text-transform: uppercase; font-weight: 700; border: 1px solid #1E3A8A; text-align: right;">Total Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="doc.product_line_ids" t-as="line">
+                                        <tr t-attf-style="background-color: #{'#ffffff' if line_index % 2 == 0 else '#F8FAFC'};">
+                                            <td style="padding: 10px; border: 1px solid #E2E8F0; text-align: center; color: #64748B;"><t t-esc="line_index + 1"/></td>
+                                            <td style="padding: 10px; border: 1px solid #E2E8F0; font-weight: 700;"><span t-esc="line.product_id.display_name if line.product_id else '—'"/></td>
+                                            <td style="padding: 10px; border: 1px solid #E2E8F0; color: #475569;"><span t-esc="line.description or '—'"/></td>
+                                            <td style="padding: 10px; border: 1px solid #E2E8F0;"><span t-esc="line.hs_code or '—'"/></td>
+                                            <td style="padding: 10px; border: 1px solid #E2E8F0; text-align: right; font-weight: 600;"><span t-esc="line.quantity"/></td>
+                                            <td style="padding: 10px; border: 1px solid #E2E8F0; color: #64748B;"><span t-esc="line.uom_id.display_name if line.uom_id else '—'"/></td>
+                                            <td style="padding: 10px; border: 1px solid #E2E8F0; text-align: right; font-weight: 700; color: #0F172A;"><span t-field="line.total_value"/></td>
+                                        </tr>
+                                    </t>
+                                    <tr t-if="not doc.product_line_ids">
+                                        <td colspan="7" style="text-align: center; color: #64748B; padding: 20px; border: 1px solid #E2E8F0; background-color: #ffffff;">No product lines found.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div style="page-break-inside: avoid; margin-bottom: 25px;">
+                            <div style="font-size: 12px; font-weight: 700; color: #1E3A8A; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; border-bottom: 2px solid #E2E8F0; padding-bottom: 5px;">
+                                <span style="color: #64748B; font-weight: 800; margin-right: 5px;">04 /</span> Logistics Charges
+                            </div>
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr style="background-color: #1E3A8A; color: #ffffff;">
+                                        <th style="width: 5%; padding: 10px; font-size: 10px; text-transform: uppercase; font-weight: 700; border: 1px solid #1E3A8A; text-align: center;">#</th>
+                                        <th style="width: 20%; padding: 10px; font-size: 10px; text-transform: uppercase; font-weight: 700; border: 1px solid #1E3A8A;">Charge Name</th>
+                                        <th style="width: 25%; padding: 10px; font-size: 10px; text-transform: uppercase; font-weight: 700; border: 1px solid #1E3A8A;">Description</th>
+                                        <th style="width: 12%; padding: 10px; font-size: 10px; text-transform: uppercase; font-weight: 700; border: 1px solid #1E3A8A;">Transfer Ref</th>
+                                        <th style="width: 8%; padding: 10px; font-size: 10px; text-transform: uppercase; font-weight: 700; border: 1px solid #1E3A8A; text-align: right;">Qty</th>
+                                        <th style="width: 8%; padding: 10px; font-size: 10px; text-transform: uppercase; font-weight: 700; border: 1px solid #1E3A8A;">UoM</th>
+                                        <th style="width: 10%; padding: 10px; font-size: 10px; text-transform: uppercase; font-weight: 700; border: 1px solid #1E3A8A; text-align: right;">Subtotal</th>
+                                        <th style="width: 12%; padding: 10px; font-size: 10px; text-transform: uppercase; font-weight: 700; border: 1px solid #1E3A8A; text-align: right;">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="doc.charge_line_ids" t-as="line">
+                                        <tr t-attf-style="background-color: #{'#ffffff' if line_index % 2 == 0 else '#F8FAFC'};">
+                                            <td style="padding: 10px; border: 1px solid #E2E8F0; text-align: center; color: #64748B;"><t t-esc="line_index + 1"/></td>
+                                            <td style="padding: 10px; border: 1px solid #E2E8F0; font-weight: 700;"><span t-esc="line.charge_product_tmpl_id.display_name if line.charge_product_tmpl_id else '—'"/></td>
+                                            <td style="padding: 10px; border: 1px solid #E2E8F0;">
+                                                <div><span t-esc="line.description or '—'"/></div>
+                                                <div t-if="line.tax_ids" style="font-size: 8.5px; color: #64748B; margin-top: 2px;">
+                                                    Taxes: <span t-esc="', '.join(line.tax_ids.mapped('display_name'))"/>
+                                                </div>
+                                            </td>
+                                            <td style="padding: 10px; border: 1px solid #E2E8F0; color: #475569;"><span t-esc="line.source_picking_id.name if line.source_picking_id else '—'"/></td>
+                                            <td style="padding: 10px; border: 1px solid #E2E8F0; text-align: right;"><span t-esc="line.quantity"/></td>
+                                            <td style="padding: 10px; border: 1px solid #E2E8F0; color: #64748B;"><span t-esc="line.uom_id.display_name if line.uom_id else '—'"/></td>
+                                            <td style="padding: 10px; border: 1px solid #E2E8F0; text-align: right;"><span t-field="line.amount_subtotal"/></td>
+                                            <td style="padding: 10px; border: 1px solid #E2E8F0; text-align: right; font-weight: 700;"><span t-field="line.amount_total"/></td>
+                                        </tr>
+                                    </t>
+                                    <tr t-if="not doc.charge_line_ids">
+                                        <td colspan="8" style="text-align: center; color: #64748B; padding: 20px; border: 1px solid #E2E8F0; background-color: #ffffff;">No logistics charges found.</td>
+                                    </tr>
+                                    
+                                    <tr t-if="doc.charge_line_ids">
+                                        <td colspan="6" style="border: 1px solid #E2E8F0; background-color: #F8FAFC; text-align: right; padding: 9px 12px; font-weight: 600; font-size: 10px; text-transform: uppercase;">Untaxed Amount</td>
+                                        <td colspan="2" style="border: 1px solid #E2E8F0; text-align: right; padding: 9px 12px; font-weight: 700; background-color: #F8FAFC;"><span t-field="doc.charge_untaxed_amount"/></td>
+                                    </tr>
+                                    <tr t-if="doc.charge_line_ids">
+                                        <td colspan="6" style="border: 1px solid #E2E8F0; background-color: #F8FAFC; text-align: right; padding: 9px 12px; font-weight: 600; font-size: 10px; text-transform: uppercase;">Tax Amount</td>
+                                        <td colspan="2" style="border: 1px solid #E2E8F0; text-align: right; padding: 9px 12px; font-weight: 700; background-color: #F8FAFC;"><span t-field="doc.charge_tax_amount"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="6" style="border: 1px solid #1E3A8A; background-color: #E2E8F0; text-align: right; padding: 10px 12px; font-weight: 700; font-size: 11px; text-transform: uppercase; color: #1E3A8A;">Total Logistics Charges</td>
+                                        <td colspan="2" style="border: 1px solid #1E3A8A; text-align: right; padding: 10px 12px; font-weight: 800; font-size: 13px; background-color: #E2E8F0; color: #1E3A8A;"><span t-field="doc.charge_total"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div style="page-break-inside: avoid; margin-bottom: 10px;">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <td style="width: 53%; padding: 0 20px 0 0; vertical-align: top;">
+                                        <div style="font-size: 12px; font-weight: 700; color: #1E3A8A; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; border-bottom: 2px solid #E2E8F0; padding-bottom: 5px;">
+                                            <span style="color: #64748B; font-weight: 800; margin-right: 5px;">05 /</span> Linked Records
+                                        </div>
+                                        <table style="width: 100%; border-collapse: collapse;">
+                                            <tbody>
+                                                <tr>
+                                                    <th style="width: 35%; padding: 8px 10px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 9.5px; text-transform: uppercase; border: 1px solid #E2E8F0;">Sale Order</th>
+                                                    <td style="padding: 8px 10px; border: 1px solid #E2E8F0;"><span t-esc="doc.sale_order_id.name if doc.sale_order_id else '—'"/></td>
+                                                </tr>
+                                                <tr>
+                                                    <th style="padding: 8px 10px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 9.5px; text-transform: uppercase; border: 1px solid #E2E8F0;">Purchase Order</th>
+                                                    <td style="padding: 8px 10px; border: 1px solid #E2E8F0;"><span t-esc="doc.purchase_order_id.name if doc.purchase_order_id else '—'"/></td>
+                                                </tr>
+                                                <tr>
+                                                    <th style="padding: 8px 10px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 9.5px; text-transform: uppercase; border: 1px solid #E2E8F0;">Customs Audits</th>
+                                                    <td style="padding: 8px 10px; border: 1px solid #E2E8F0;"><span t-esc="audit_names"/></td>
+                                                </tr>
+                                                <tr>
+                                                    <th style="padding: 8px 10px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 9.5px; text-transform: uppercase; border: 1px solid #E2E8F0;">BOE Logs</th>
+                                                    <td style="padding: 8px 10px; border: 1px solid #E2E8F0;"><span t-esc="boe_names"/></td>
+                                                </tr>
+                                                <tr>
+                                                    <th style="padding: 8px 10px; background-color: #F8FAFC; color: #475569; font-weight: 700; font-size: 9.5px; text-transform: uppercase; border: 1px solid #E2E8F0;">Gatepasses</th>
+                                                    <td style="padding: 8px 10px; border: 1px solid #E2E8F0;"><span t-esc="gatepass_names"/></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                    
+                                    <td style="width: 47%; vertical-align: top;">
+                                        <div style="font-size: 12px; font-weight: 700; color: #1E3A8A; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; border-bottom: 2px solid #E2E8F0; padding-bottom: 5px;">
+                                            Internal Notes
+                                        </div>
+                                        <div style="border: 1px solid #E2E8F0; border-radius: 6px; background-color: #F8FAFC; padding: 15px; min-height: 140px;">
+                                            <div style="font-size: 11px; color: #334155; white-space: pre-line; line-height: 1.6;">
+                                                <span t-field="doc.internal_notes" t-if="doc.internal_notes"/>
+                                                <span style="color: #94A3B8; font-style: italic;" t-if="not doc.internal_notes">No internal notes recorded against this reference shipment log.</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div style="font-size: 9px; color: #94A3B8; border-top: 1px solid #E2E8F0; padding-top: 12px; margin-top: 40px; text-align: center;">
+                            This is an official computer-generated shipment report. Generated on 
+                            <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d %B %Y at %H:%M')"/>.
+                        </div>
+                        
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

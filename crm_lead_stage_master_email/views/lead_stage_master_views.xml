@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_crm_lead_stage_master_search" model="ir.ui.view">
+        <field name="name">crm.lead.stage.master.search</field>
+        <field name="model">crm.lead.stage.master</field>
+        <field name="arch" type="xml">
+            <search string="Lead Stage Master">
+                <field name="name"/>
+                <field name="type"/>
+                <field name="team_ids"/>
+                <field name="send_email"/>
+                <filter name="lead_type" string="Lead" domain="[('type', '=', 'lead')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_crm_lead_stage_master_tree" model="ir.ui.view">
+        <field name="name">crm.lead.stage.master.tree</field>
+        <field name="model">crm.lead.stage.master</field>
+        <field name="arch" type="xml">
+            <list string="Lead Stage Master" multi_edit="1">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="type"/>
+                <field name="team_ids" widget="many2many_tags"/>
+                <field name="send_email"/>
+                <field name="mail_template_id" optional="show"/>
+                <field name="fold" optional="hide"/>
+                <field name="color" optional="hide" widget="color_picker"/>
+                <field name="active" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_crm_lead_stage_master_form" model="ir.ui.view">
+        <field name="name">crm.lead.stage.master.form</field>
+        <field name="model">crm.lead.stage.master</field>
+        <field name="arch" type="xml">
+            <form string="Lead Stage Master">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Qualified"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="type"/>
+                            <field name="team_ids" widget="many2many_tags" placeholder="Shared with all teams"/>
+                            <field name="fold"/>
+                            <field name="color" widget="color_picker"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="send_email"/>
+                            <field name="mail_template_id"
+                                   invisible="not send_email"
+                                   required="send_email"/>
+                        </group>
+                    </group>
+                    <separator string="Requirements"/>
+                    <field name="requirements" nolabel="1" placeholder="Internal requirements for moving a lead to this stage."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_crm_lead_stage_master" model="ir.actions.act_window">
+        <field name="name">Lead Stage Master</field>
+        <field name="res_model">crm.lead.stage.master</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_crm_lead_stage_master_tree"/>
+        <field name="search_view_id" ref="view_crm_lead_stage_master_search"/>
+        <field name="domain">[('type', '=', 'lead')]</field>
+        <field name="context">{'default_type': 'lead', 'search_default_lead_type': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a lead stage.</p>
+            <p>Manage lead pipeline stages and stage-wise emails from a dedicated master.</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_crm_lead_stage_master"
+        name="Lead Stage Master"
+        parent="crm.menu_crm_config_lead"
+        action="action_crm_lead_stage_master"
+        sequence="2"
+        groups="sales_team.group_sale_manager"
+    />
+</odoo>

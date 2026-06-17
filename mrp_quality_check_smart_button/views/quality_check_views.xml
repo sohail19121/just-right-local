@@ -1,0 +1,26 @@
+<odoo>
+    <record id="quality_check_view_tree_inherit_mrp_smart_button" model="ir.ui.view">
+        <field name="name">quality.check.view.list.inherit.mrp.smart.button</field>
+        <field name="model">quality.check</field>
+        <field name="inherit_id" ref="quality_control.quality_check_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="picking_id" position="after">
+                <field name="production_id" string="Manufacturing Order" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="quality_check_view_search_inherit_mrp_smart_button" model="ir.ui.view">
+        <field name="name">quality.check.view.search.inherit.mrp.smart.button</field>
+        <field name="model">quality.check</field>
+        <field name="inherit_id" ref="quality_control.quality_check_view_search"/>
+        <field name="arch" type="xml">
+            <field name="picking_id" position="after">
+                <field name="production_id" string="Manufacturing Order"/>
+            </field>
+            <xpath expr="//group" position="inside">
+                <filter string="Manufacturing Order" name="groupby_production_id" context="{'group_by': 'production_id'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

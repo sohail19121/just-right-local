@@ -1,0 +1,15 @@
+<odoo>
+    <record id="view_sales_order_filter_inherit_fleet" model="ir.ui.view">
+        <field name="name">sale.order.search.fleet</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="fleet_vehicle_id"/>
+                <filter string="By Fleet Vehicle"
+                        name="group_by_fleet_vehicle"
+                        context="{'group_by': 'fleet_vehicle_id'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

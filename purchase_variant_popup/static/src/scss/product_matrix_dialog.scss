@@ -1,0 +1,52 @@
+.o_purchase_variant_popup_dialog {
+    .o_purchase_variant_list_wrap,
+    .o_purchase_variant_matrix_wrap {
+        max-height: calc(100vh - 18rem);
+        overflow: auto;
+    }
+
+    .o_purchase_variant_card_grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 0.9rem;
+    }
+
+    .o_purchase_variant_card {
+        background: var(--o-view-background-color, var(--body-bg, #fff));
+    }
+
+    .o_matrix_input {
+        min-width: 90px;
+    }
+
+    .o_purchase_variant_matrix_wrap {
+        .o_matrix_input_table {
+            thead th {
+                position: sticky;
+                top: 0;
+                z-index: 3;
+                background: var(--o-view-background-color, var(--body-bg, #fff));
+                box-shadow: inset 0 -1px 0 var(--border-color, #dee2e6);
+            }
+
+            thead th:first-child {
+                left: 0;
+                z-index: 4;
+            }
+
+            tbody th {
+                position: sticky;
+                left: 0;
+                z-index: 2;
+                min-width: 180px;
+                max-width: 280px;
+                background: var(--o-view-background-color, var(--body-bg, #fff));
+                box-shadow: inset -1px 0 0 var(--border-color, #dee2e6);
+            }
+
+            td {
+                min-width: 110px;
+            }
+        }
+    }
+}

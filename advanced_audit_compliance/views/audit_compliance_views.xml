@@ -1,0 +1,450 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_audit_compliance_policy_search" model="ir.ui.view">
+        <field name="name">audit.compliance.policy.search</field>
+        <field name="model">audit.compliance.policy</field>
+        <field name="arch" type="xml">
+            <search string="Policies">
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="owner_id"/>
+                <filter name="filter_active_state" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="filter_review_state" string="Under Review" domain="[('state', '=', 'review')]"/>
+                <filter name="filter_retired_state" string="Retired" domain="[('state', '=', 'retired')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_owner" string="Owner" context="{'group_by': 'owner_id'}"/>
+                    <filter name="group_state" string="State" context="{'group_by': 'state'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_audit_compliance_policy_list" model="ir.ui.view">
+        <field name="name">audit.compliance.policy.list</field>
+        <field name="model">audit.compliance.policy</field>
+        <field name="arch" type="xml">
+            <list string="Policies">
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="owner_id"/>
+                <field name="review_frequency"/>
+                <field name="next_review_date"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'active'"
+                       decoration-warning="state == 'review'"
+                       decoration-muted="state == 'retired'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_audit_compliance_policy_form" model="ir.ui.view">
+        <field name="name">audit.compliance.policy.form</field>
+        <field name="model">audit.compliance.policy</field>
+        <field name="arch" type="xml">
+            <form string="Policy">
+                <header>
+                    <button name="action_activate" string="Activate" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_request_review" string="Start Review" type="object" invisible="state != 'active'"/>
+                    <button name="action_retire" string="Retire" type="object" invisible="state == 'retired'"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,review,retired"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_view_controls" class="oe_stat_button" icon="fa-shield">
+                            <field name="control_count" widget="statinfo" string="Controls"/>
+                        </button>
+                        <button type="object" name="action_view_reviews" class="oe_stat_button" icon="fa-check-square-o">
+                            <field name="review_count" widget="statinfo" string="Reviews"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Policy title"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="reference"/>
+                            <field name="owner_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="review_frequency"/>
+                            <field name="next_review_date"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Overview">
+                            <field name="description" widget="html"/>
+                            <field name="scope" placeholder="Define the scope of this policy"/>
+                        </page>
+                        <page string="Controls">
+                            <field name="control_ids" context="{'default_policy_id': id}">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="reference"/>
+                                    <field name="owner_id"/>
+                                    <field name="risk_level" widget="badge"
+                                           decoration-warning="risk_level == 'high'"
+                                           decoration-danger="risk_level == 'critical'"/>
+                                    <field name="last_review_date"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Reviews">
+                            <field name="review_ids" context="{'default_policy_id': id}">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="auditor_id"/>
+                                    <field name="review_date"/>
+                                    <field name="deadline"/>
+                                    <field name="result" widget="badge"
+                                           decoration-success="result == 'compliant'"
+                                           decoration-warning="result == 'partially_compliant'"
+                                           decoration-danger="result == 'non_compliant'"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'done'"
+                                           decoration-warning="state == 'in_progress'"
+                                           decoration-muted="state == 'cancelled'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_audit_compliance_control_search" model="ir.ui.view">
+        <field name="name">audit.compliance.control.search</field>
+        <field name="model">audit.compliance.control</field>
+        <field name="arch" type="xml">
+            <search string="Controls">
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="policy_id"/>
+                <field name="owner_id"/>
+                <filter name="filter_high_risk" string="High Risk" domain="[('risk_level', 'in', ['high', 'critical'])]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_policy" string="Policy" context="{'group_by': 'policy_id'}"/>
+                    <filter name="group_owner" string="Owner" context="{'group_by': 'owner_id'}"/>
+                    <filter name="group_risk" string="Risk Level" context="{'group_by': 'risk_level'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_audit_compliance_control_list" model="ir.ui.view">
+        <field name="name">audit.compliance.control.list</field>
+        <field name="model">audit.compliance.control</field>
+        <field name="arch" type="xml">
+            <list string="Controls">
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="policy_id"/>
+                <field name="owner_id"/>
+                <field name="risk_level" widget="badge"
+                       decoration-warning="risk_level == 'high'"
+                       decoration-danger="risk_level == 'critical'"/>
+                <field name="last_review_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_audit_compliance_control_form" model="ir.ui.view">
+        <field name="name">audit.compliance.control.form</field>
+        <field name="model">audit.compliance.control</field>
+        <field name="arch" type="xml">
+            <form string="Control">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Control name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="policy_id"/>
+                            <field name="reference"/>
+                            <field name="owner_id"/>
+                        </group>
+                        <group>
+                            <field name="risk_level"/>
+                            <field name="last_review_date"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description" widget="html"/>
+                        </page>
+                        <page string="Testing">
+                            <field name="test_procedure" placeholder="Describe how this control should be tested"/>
+                            <field name="evidence_required" placeholder="List the expected evidence"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_audit_compliance_review_search" model="ir.ui.view">
+        <field name="name">audit.compliance.review.search</field>
+        <field name="model">audit.compliance.review</field>
+        <field name="arch" type="xml">
+            <search string="Reviews">
+                <field name="name"/>
+                <field name="policy_id"/>
+                <field name="auditor_id"/>
+                <filter name="filter_in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter name="filter_done" string="Completed" domain="[('state', '=', 'done')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_policy" string="Policy" context="{'group_by': 'policy_id'}"/>
+                    <filter name="group_auditor" string="Auditor" context="{'group_by': 'auditor_id'}"/>
+                    <filter name="group_result" string="Result" context="{'group_by': 'result'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_audit_compliance_review_list" model="ir.ui.view">
+        <field name="name">audit.compliance.review.list</field>
+        <field name="model">audit.compliance.review</field>
+        <field name="arch" type="xml">
+            <list string="Reviews">
+                <field name="name"/>
+                <field name="policy_id"/>
+                <field name="auditor_id"/>
+                <field name="review_date"/>
+                <field name="deadline"/>
+                <field name="result" widget="badge"
+                       decoration-success="result == 'compliant'"
+                       decoration-warning="result == 'partially_compliant'"
+                       decoration-danger="result == 'non_compliant'"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-warning="state == 'in_progress'"
+                       decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_audit_compliance_review_form" model="ir.ui.view">
+        <field name="name">audit.compliance.review.form</field>
+        <field name="model">audit.compliance.review</field>
+        <field name="arch" type="xml">
+            <form string="Review">
+                <header>
+                    <button name="action_start" string="Start" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_complete" string="Complete" type="object" class="btn-primary" invisible="state != 'in_progress'"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state in ('done', 'cancelled')"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,done,cancelled"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_view_findings" class="oe_stat_button" icon="fa-exclamation-triangle">
+                            <field name="finding_count" widget="statinfo" string="Findings"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Review name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="policy_id"/>
+                            <field name="auditor_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="review_date"/>
+                            <field name="deadline"/>
+                            <field name="result"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Summary">
+                            <field name="summary" widget="html"/>
+                        </page>
+                        <page string="Findings">
+                            <field name="finding_ids" context="{'default_review_id': id}">
+                                <list editable="bottom" decoration-danger="overdue">
+                                    <field name="name"/>
+                                    <field name="control_id"/>
+                                    <field name="owner_id"/>
+                                    <field name="severity" widget="badge"
+                                           decoration-warning="severity == 'high'"
+                                           decoration-danger="severity == 'critical'"/>
+                                    <field name="due_date"/>
+                                    <field name="status" widget="badge"
+                                           decoration-success="status == 'closed'"
+                                           decoration-warning="status == 'in_progress'"
+                                           decoration-info="status == 'mitigated'"
+                                           decoration-danger="status == 'open' and overdue"/>
+                                    <field name="overdue"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_audit_compliance_finding_search" model="ir.ui.view">
+        <field name="name">audit.compliance.finding.search</field>
+        <field name="model">audit.compliance.finding</field>
+        <field name="arch" type="xml">
+            <search string="Findings">
+                <field name="name"/>
+                <field name="policy_id"/>
+                <field name="review_id"/>
+                <field name="owner_id"/>
+                <filter name="filter_open" string="Open" domain="[('status', 'in', ['open', 'in_progress'])]"/>
+                <filter name="filter_overdue" string="Overdue" domain="[('due_date', '&lt;', context_today()), ('status', 'not in', ['mitigated', 'closed'])]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_policy" string="Policy" context="{'group_by': 'policy_id'}"/>
+                    <filter name="group_owner" string="Owner" context="{'group_by': 'owner_id'}"/>
+                    <filter name="group_severity" string="Severity" context="{'group_by': 'severity'}"/>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_audit_compliance_finding_list" model="ir.ui.view">
+        <field name="name">audit.compliance.finding.list</field>
+        <field name="model">audit.compliance.finding</field>
+        <field name="arch" type="xml">
+            <list string="Findings" decoration-danger="overdue">
+                <field name="name"/>
+                <field name="policy_id"/>
+                <field name="review_id"/>
+                <field name="control_id"/>
+                <field name="owner_id"/>
+                <field name="severity" widget="badge"
+                       decoration-warning="severity == 'high'"
+                       decoration-danger="severity == 'critical'"/>
+                <field name="due_date"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'closed'"
+                       decoration-warning="status == 'in_progress'"
+                       decoration-info="status == 'mitigated'"
+                       decoration-danger="status == 'open' and overdue"/>
+                <field name="date_closed"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_audit_compliance_finding_form" model="ir.ui.view">
+        <field name="name">audit.compliance.finding.form</field>
+        <field name="model">audit.compliance.finding</field>
+        <field name="arch" type="xml">
+            <form string="Finding">
+                <header>
+                    <button name="action_start_progress" string="Start Progress" type="object" class="oe_highlight" invisible="status != 'open'"/>
+                    <button name="action_mark_mitigated" string="Mark Mitigated" type="object" invisible="status != 'in_progress'"/>
+                    <button name="action_close" string="Close" type="object" class="btn-primary" invisible="status == 'closed'"/>
+                    <button name="action_reopen" string="Reopen" type="object" invisible="status != 'closed'"/>
+                    <field name="status" widget="statusbar" statusbar_visible="open,in_progress,mitigated,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Finding title"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="review_id"/>
+                            <field name="policy_id" readonly="1"/>
+                            <field name="control_id"/>
+                        </group>
+                        <group>
+                            <field name="owner_id"/>
+                            <field name="severity"/>
+                            <field name="due_date"/>
+                            <field name="date_closed" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="overdue" readonly="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Details">
+                            <field name="description" widget="html"/>
+                        </page>
+                        <page string="Recommendation">
+                            <field name="recommendation" placeholder="Recommended remediation steps"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_audit_compliance_policy" model="ir.actions.act_window">
+        <field name="name">Policies</field>
+        <field name="res_model">audit.compliance.policy</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_audit_compliance_policy_search"/>
+    </record>
+
+    <record id="action_audit_compliance_control" model="ir.actions.act_window">
+        <field name="name">Controls</field>
+        <field name="res_model">audit.compliance.control</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_audit_compliance_control_search"/>
+    </record>
+
+    <record id="action_audit_compliance_review" model="ir.actions.act_window">
+        <field name="name">Reviews</field>
+        <field name="res_model">audit.compliance.review</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_audit_compliance_review_search"/>
+    </record>
+
+    <record id="action_audit_compliance_finding" model="ir.actions.act_window">
+        <field name="name">Findings</field>
+        <field name="res_model">audit.compliance.finding</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_audit_compliance_finding_search"/>
+    </record>
+
+    <menuitem id="menu_audit_compliance_root"
+              name="Audit &amp; Compliance"
+              sequence="20"
+              groups="advanced_audit_compliance.group_audit_compliance_user"/>
+
+    <menuitem id="menu_audit_compliance_policy"
+              name="Policies"
+              parent="menu_audit_compliance_root"
+              action="action_audit_compliance_policy"
+              sequence="10"/>
+
+    <menuitem id="menu_audit_compliance_control"
+              name="Controls"
+              parent="menu_audit_compliance_root"
+              action="action_audit_compliance_control"
+              sequence="20"/>
+
+    <menuitem id="menu_audit_compliance_review"
+              name="Reviews"
+              parent="menu_audit_compliance_root"
+              action="action_audit_compliance_review"
+              sequence="30"/>
+
+    <menuitem id="menu_audit_compliance_finding"
+              name="Findings"
+              parent="menu_audit_compliance_root"
+              action="action_audit_compliance_finding"
+              sequence="40"/>
+</odoo>

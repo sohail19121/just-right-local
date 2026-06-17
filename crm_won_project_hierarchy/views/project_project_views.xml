@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_edit_project_view_inherit_hierarchy" model="ir.ui.view">
+        <field name="name">project.project.form.inherit.hierarchy</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']/button[@name='action_view_tasks']" position="after">
+                <button name="action_view_child_projects"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-sitemap"
+                        invisible="child_project_count == 0">
+                    <field name="child_project_count" widget="statinfo" string="Sub-Projects"/>
+                </button>
+                <button name="action_view_opportunity"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-bullseye"
+                        groups="sales_team.group_sale_salesman,sales_team.group_sale_manager"
+                        invisible="not opportunity_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Opportunity</span>
+                    </div>
+                </button>
+            </xpath>
+
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="opportunity_id"
+                       readonly="1"
+                       options="{'no_create': True}"
+                       groups="sales_team.group_sale_salesman,sales_team.group_sale_manager"/>
+                <field name="parent_project_id" readonly="1" options="{'no_create': True}"/>
+                <field name="vendor_ids" widget="many2many_tags" options="{'no_create_edit': True}"/>
+            </xpath>
+
+            <xpath expr="//notebook/page[@name='description']" position="after">
+                <page name="sub_projects" string="Sub-Projects">
+                    <field name="child_project_ids"
+                           context="{'default_parent_project_id': id, 'default_partner_id': partner_id, 'default_user_id': user_id, 'default_is_parent_project': False}">
+                        <list string="Sub-Projects" editable="bottom">
+                            <field name="name"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="partner_id"/>
+                            <field name="vendor_ids" widget="many2many_tags"/>
+                            <field name="phase_line_id"/>
+                        </list>
+                        <form string="Sub-Project">
+                            <group>
+                                <group>
+                                    <field name="name"/>
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                    <field name="partner_id"/>
+                                </group>
+                                <group>
+                                    <field name="vendor_ids" widget="many2many_tags" options="{'no_create_edit': True}"/>
+                                    <field name="parent_project_id" readonly="1"/>
+                                    <field name="phase_line_id" readonly="1"/>
+                                </group>
+                            </group>
+                        </form>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="project_project_filter_view_inherit_hierarchy" model="ir.ui.view">
+        <field name="name">project.project.search.inherit.hierarchy</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.view_project_project_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='unassigned_projects']" position="after">
+                <filter string="Parent Projects" name="parent_projects" domain="[('is_parent_project', '=', True)]"/>
+                <filter string="Sub-Projects" name="sub_projects" domain="[('parent_project_id', '!=', False)]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

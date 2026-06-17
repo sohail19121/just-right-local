@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sale_customer_bulk_mail_tree" model="ir.ui.view">
+        <field name="name">sale.customer.bulk.mail.tree</field>
+        <field name="model">sale.customer.bulk.mail</field>
+        <field name="arch" type="xml">
+            <list string="Customer Bulk Mail History" create="0">
+                <field name="sent_on"/>
+                <field name="subject"/>
+                <field name="user_id"/>
+                <field name="sender"/>
+                <field name="customer_count"/>
+                <field name="email_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sale_customer_bulk_mail_form" model="ir.ui.view">
+        <field name="name">sale.customer.bulk.mail.form</field>
+        <field name="model">sale.customer.bulk.mail</field>
+        <field name="arch" type="xml">
+            <form string="Customer Bulk Mail History" create="0" edit="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="subject"/>
+                            <field name="sent_on"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group>
+                            <field name="sender"/>
+                            <field name="company_id"/>
+                            <field name="customer_count"/>
+                            <field name="email_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Message">
+                            <field name="body_html" widget="html" nolabel="1"/>
+                        </page>
+                        <page string="Recipients">
+                            <field name="recipient_ids" nolabel="1">
+                                <list create="0" delete="0" edit="0">
+                                    <field name="partner_id"/>
+                                    <field name="email"/>
+                                    <field name="mail_state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sale_customer_bulk_mail_history" model="ir.actions.act_window">
+        <field name="name">Customer Bulk Mail History</field>
+        <field name="res_model">sale.customer.bulk.mail</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="menu_sale_customer_bulk_mail_history"
+        name="Bulk Mail History"
+        parent="sale.sale_order_menu"
+        action="action_sale_customer_bulk_mail_history"
+        groups="sales_team.group_sale_manager"
+        sequence="51"
+    />
+</odoo>

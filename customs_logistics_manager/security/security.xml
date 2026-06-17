@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_shipment_portal_customer" model="ir.rule">
+        <field name="name">Portal Customers See Own Shipments</field>
+        <field name="model_id" ref="model_shipment_portal_record"/>
+        <field name="domain_force">[('partner_id', 'child_of', [user.partner_id.commercial_partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+
+    <record id="rule_customs_audit_log_internal_company" model="ir.rule">
+        <field name="name">Customs Audit Log Internal Users</field>
+        <field name="model_id" ref="model_customs_audit_log"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_customs_audit_log_product_line_internal_company" model="ir.rule">
+        <field name="name">Customs Audit Product Line Internal Users</field>
+        <field name="model_id" ref="model_customs_audit_log_product_line"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_customs_audit_log_line_internal_company" model="ir.rule">
+        <field name="name">Customs Audit Log Line Internal Users</field>
+        <field name="model_id" ref="model_customs_audit_log_line"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_local_gatepass_log_internal_company" model="ir.rule">
+        <field name="name">Local Gatepass Internal Users</field>
+        <field name="model_id" ref="model_local_gatepass_log"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_local_gatepass_product_line_internal_company" model="ir.rule">
+        <field name="name">Local Gatepass Product Line Internal Users</field>
+        <field name="model_id" ref="model_local_gatepass_product_line"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_local_gatepass_line_internal_company" model="ir.rule">
+        <field name="name">Local Gatepass Line Internal Users</field>
+        <field name="model_id" ref="model_local_gatepass_line"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_boe_log_internal_company" model="ir.rule">
+        <field name="name">BOE Log Internal Users</field>
+        <field name="model_id" ref="model_boe_log"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_boe_log_line_internal_company" model="ir.rule">
+        <field name="name">BOE Log Line Internal Users</field>
+        <field name="model_id" ref="model_boe_log_line"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_stock_picking_logistics_charge_internal_company" model="ir.rule">
+        <field name="name">Stock Picking Logistics Charge Internal Users</field>
+        <field name="model_id" ref="model_stock_picking_logistics_charge"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_shipment_portal_internal_company_base_user" model="ir.rule">
+        <field name="name">Shipment Portal Internal Users</field>
+        <field name="model_id" ref="model_shipment_portal_record"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_shipment_portal_product_line_internal_company" model="ir.rule">
+        <field name="name">Shipment Product Line Internal Users</field>
+        <field name="model_id" ref="model_shipment_portal_product_line"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_shipment_portal_charge_line_internal_company" model="ir.rule">
+        <field name="name">Shipment Charge Line Internal Users</field>
+        <field name="model_id" ref="model_shipment_portal_charge_line"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_intercompany_transfer_internal_company" model="ir.rule">
+        <field name="name">Intercompany Transfer Internal Users</field>
+        <field name="model_id" ref="model_intercompany_transfer"/>
+        <field name="domain_force">['|', ('source_company_id', 'in', company_ids), ('destination_company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_intercompany_transfer_line_internal_company" model="ir.rule">
+        <field name="name">Intercompany Transfer Line Internal Users</field>
+        <field name="model_id" ref="model_intercompany_transfer_line"/>
+        <field name="domain_force">['|', ('source_company_id', 'in', company_ids), ('destination_company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+</odoo>

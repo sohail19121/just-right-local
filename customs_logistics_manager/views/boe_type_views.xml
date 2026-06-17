@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_boe_type_search" model="ir.ui.view">
+        <field name="name">boe.type.search</field>
+        <field name="model">boe.type</field>
+        <field name="arch" type="xml">
+            <search string="BOE Types">
+                <field name="name"/>
+                <field name="legacy_code"/>
+                <field name="boe_direction"/>
+                <field name="active"/>
+                <filter string="Active" name="filter_active" domain="[('active', '=', True)]"/>
+                <filter string="Archived" name="filter_archived" domain="[('active', '=', False)]"/>
+                
+                <filter string="Direction" name="group_direction" context="{'group_by': 'boe_direction'}"/>
+                <searchpanel>
+                <field name="boe_direction"/>
+
+            </searchpanel>
+              
+            </search>
+        </field>
+    </record>
+
+    <record id="view_boe_type_list" model="ir.ui.view">
+        <field name="name">boe.type.list</field>
+        <field name="model">boe.type</field>
+        <field name="arch" type="xml">
+            <list string="BOE Types" default_order="sequence, id">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="legacy_code"/>
+                <field name="boe_direction"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_boe_type_form" model="ir.ui.view">
+        <field name="name">boe.type.form</field>
+        <field name="model">boe.type</field>
+        <field name="arch" type="xml">
+            <form string="BOE Type">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="legacy_code"/>
+                            <field name="boe_direction"/>
+                        </group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_boe_type" model="ir.actions.act_window">
+        <field name="name">BOE Types</field>
+        <field name="res_model">boe.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="customs_logistics_manager.view_boe_type_search"/>
+        <field name="context">{}</field>
+    </record>
+
+    <menuitem
+        id="menu_boe_type"
+        name="BOE Types"
+        parent="customs_logistics_manager.menu_configuration_root"
+        action="customs_logistics_manager.action_boe_type"
+        sequence="20"
+    />
+</odoo>

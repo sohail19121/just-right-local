@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sale_order_form_customs_logistics_manager" model="ir.ui.view">
+        <field name="name">sale.order.form.customs.logistics.manager</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_logistics_shipment" type="object" class="oe_stat_button" icon="fa-ship" invisible="logistics_shipment_count == 0">
+                    <field name="logistics_shipment_count" widget="statinfo" string="Shipment"/>
+                </button>
+                <button name="action_open_logistics_audits" type="object" class="oe_stat_button" icon="fa-balance-scale" invisible="logistics_audit_count == 0">
+                    <field name="logistics_audit_count" widget="statinfo" string="Customs Audits"/>
+                </button>
+                <button name="action_open_logistics_boes" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="logistics_boe_count == 0">
+                    <field name="logistics_boe_count" widget="statinfo" string="BOEs"/>
+                </button>
+                <button name="action_open_logistics_gatepasses" type="object" class="oe_stat_button" icon="fa-random" invisible="logistics_gatepass_count == 0">
+                    <field name="logistics_gatepass_count" widget="statinfo" string="Gatepasses"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Logistics Details">
+                    <group>
+                        <group>
+                            <field name="logistics_shipment_type"/>
+                            <field name="logistics_etd"/>
+                            <field name="logistics_eta"/>
+                            <field name="logistics_container_number" invisible="logistics_shipment_type not in ('export_sea', 'import_sea')"/>
+                            <field name="logistics_vessel_name" invisible="logistics_shipment_type not in ('export_sea', 'import_sea')"/>
+                            <field name="logistics_flight_number" invisible="logistics_shipment_type not in ('export_air', 'import_air')"/>
+                            <field name="logistics_vehicle_number" invisible="logistics_shipment_type not in ('export_land', 'import_land')"/>
+                            <field name="logistics_driver_name" invisible="logistics_shipment_type not in ('export_land', 'import_land')"/>
+                        </group>
+                        <group>
+                            <field name="logistics_port_of_loading"/>
+                            <field name="logistics_port_of_loading_country_id"/>
+                            <field name="logistics_port_of_discharge"/>
+                            <field name="logistics_port_of_discharge_country_id"/>
+                        </group>
+                    </group>
+                    <group string="Internal Notes">
+                        <field name="logistics_internal_notes" nolabel="1" placeholder="Shipment notes to copy into the logistics shipment."/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_purchase_order_form_customs_logistics_manager" model="ir.ui.view">
+        <field name="name">purchase.order.form.customs.logistics.manager</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_logistics_shipment" type="object" class="oe_stat_button" icon="fa-ship" invisible="logistics_shipment_count == 0">
+                    <field name="logistics_shipment_count" widget="statinfo" string="Shipment"/>
+                </button>
+                <button name="action_open_logistics_audits" type="object" class="oe_stat_button" icon="fa-balance-scale" invisible="logistics_audit_count == 0">
+                    <field name="logistics_audit_count" widget="statinfo" string="Customs Audits"/>
+                </button>
+                <button name="action_open_logistics_boes" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="logistics_boe_count == 0">
+                    <field name="logistics_boe_count" widget="statinfo" string="BOEs"/>
+                </button>
+                <button name="action_open_logistics_gatepasses" type="object" class="oe_stat_button" icon="fa-random" invisible="logistics_gatepass_count == 0">
+                    <field name="logistics_gatepass_count" widget="statinfo" string="Gatepasses"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Logistics Details">
+                    <group>
+                        <group>
+                            <field name="logistics_shipment_type"/>
+                            <field name="logistics_etd"/>
+                            <field name="logistics_eta"/>
+                            <field name="logistics_container_number" invisible="logistics_shipment_type not in ('export_sea', 'import_sea')"/>
+                            <field name="logistics_vessel_name" invisible="logistics_shipment_type not in ('export_sea', 'import_sea')"/>
+                            <field name="logistics_flight_number" invisible="logistics_shipment_type not in ('export_air', 'import_air')"/>
+                            <field name="logistics_vehicle_number" invisible="logistics_shipment_type not in ('export_land', 'import_land')"/>
+                            <field name="logistics_driver_name" invisible="logistics_shipment_type not in ('export_land', 'import_land')"/>
+                        </group>
+                        <group>
+                            <field name="logistics_port_of_loading"/>
+                            <field name="logistics_port_of_loading_country_id"/>
+                            <field name="logistics_port_of_discharge"/>
+                            <field name="logistics_port_of_discharge_country_id"/>
+                        </group>
+                    </group>
+                    <group string="Internal Notes">
+                        <field name="logistics_internal_notes" nolabel="1" placeholder="Shipment notes to copy into the logistics shipment."/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_move_form_customs_logistics_buttons" model="ir.ui.view">
+        <field name="name">account.move.form.customs.logistics.buttons</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_shipment" type="object" class="oe_stat_button" icon="fa-ship" invisible="shipment_count == 0">
+                    <field name="shipment_count" widget="statinfo" string="Shipment"/>
+                </button>
+                <button name="action_open_customs_audit_logs" type="object" class="oe_stat_button" icon="fa-balance-scale" invisible="customs_audit_log_count == 0">
+                    <field name="customs_audit_log_count" widget="statinfo" string="Customs Audits"/>
+                </button>
+                <button name="action_open_boe_logs" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="boe_log_count == 0">
+                    <field name="boe_log_count" widget="statinfo" string="BOEs"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

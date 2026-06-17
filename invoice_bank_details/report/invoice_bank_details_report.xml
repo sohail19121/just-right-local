@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_invoice_document_bank_details" inherit_id="account.report_invoice_document">
+        <xpath expr="//div[@id='total']" position="after">
+            <div t-if="o.move_type in ('out_invoice', 'out_refund') and o.invoice_bank_account_ids"
+                 class="row mt-4">
+                <div class="col-12">
+                    <strong>Payment / Bank Details</strong>
+                    <table class="table table-sm o_main_table mt-2">
+                        <thead>
+                            <tr>
+                                <th>Bank Name</th>
+                                <th>Account Holder</th>
+                                <th>Account Number</th>
+                                <th>IBAN</th>
+                                <th>SWIFT/BIC</th>
+                                <th class="text-end">Currency</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="o.invoice_bank_account_ids" t-as="bank">
+                                <td t-out="bank.bank_name"/>
+                                <td t-out="bank.acc_holder_name"/>
+                                <td t-out="bank.acc_number"/>
+                                <td t-out="bank.iban or ''"/>
+                                <td t-out="bank.swift_bic or ''"/>
+                                <td class="text-end" t-out="bank.currency_id.name"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+</odoo>

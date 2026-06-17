@@ -1,0 +1,16 @@
+<odoo>
+    <record id="view_account_payment_form_inherit_payment_receipt_btn" model="ir.ui.view">
+        <field name="name">account.payment.form.payment.receipt.button</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_cancel']" position="after">
+                <button name="action_download_payment_receipt"
+                        string="Download Receipt"
+                        type="object"
+                        class="oe_highlight"
+                        invisible="state != 'paid'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

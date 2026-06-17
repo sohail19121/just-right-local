@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_return_reason_list" model="ir.ui.view">
+        <field name="name">stock.return.reason.list</field>
+        <field name="model">stock.return.reason</field>
+        <field name="arch" type="xml">
+            <list string="Return Reasons" default_order="sequence, id">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code" optional="hide"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stock_return_reason_form" model="ir.ui.view">
+        <field name="name">stock.return.reason.form</field>
+        <field name="model">stock.return.reason</field>
+        <field name="arch" type="xml">
+            <form string="Return Reason">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="sequence"/>
+                        <field name="active"/>
+                        <field name="code" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_stock_return_reason_search" model="ir.ui.view">
+        <field name="name">stock.return.reason.search</field>
+        <field name="model">stock.return.reason</field>
+        <field name="arch" type="xml">
+            <search string="Return Reasons">
+                <field name="name"/>
+                <field name="code"/>
+                <filter name="active" string="Active" domain="[('active', '=', True)]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stock_return_reason" model="ir.actions.act_window">
+        <field name="name">Return Reasons</field>
+        <field name="res_model">stock.return.reason</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_stock_return_reason_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create return reasons</p>
+            <p>Use this master to maintain the predefined return options available in the return wizard.</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_stock_return_reason"
+        name="Return Reasons"
+        parent="sale.menu_sales_config"
+        action="action_stock_return_reason"
+        groups="sales_team.group_sale_manager"
+        sequence="20"
+    />
+</odoo>

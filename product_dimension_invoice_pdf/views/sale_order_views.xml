@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_invoice_product_name" model="ir.ui.view">
+        <field name="name">sale.order.form.invoice.product.name</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+               
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form/field[@name='name']" position="after">
+                <label for="invoice_product_name" string="Document Product Name" invisible="display_type"/>
+                <field name="invoice_product_name" invisible="display_type"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='name']" position="after">
+                <field name="invoice_product_name" string="Document Product Name" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

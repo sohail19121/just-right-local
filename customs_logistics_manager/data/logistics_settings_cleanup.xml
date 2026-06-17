@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <delete model="ir.ui.menu"
+            search="[('parent_id', '=', ref('customs_logistics_manager.menu_configuration_root')), ('name', '=', 'Automation Settings')]"/>
+
+    <delete model="ir.actions.act_window"
+            search="[('name', '=', 'Automation Settings'), ('res_model', '=', 'res.config.settings')]"/>
+
+    <delete model="ir.ui.view"
+            search="[('name', '=', 'res.config.settings.view.form.customs.logistics'), ('model', '=', 'res.config.settings')]"/>
+
+    <delete model="ir.ui.view"
+            search="[('name', '=', 'account.move.form.customs.logistics'), ('model', '=', 'account.move')]"/>
+
+    <delete model="ir.model.fields"
+            search="[('model', '=', 'customs.audit.log'), ('name', 'in', ['inward_qty', 'outward_qty', 'balance_qty'])]"/>
+
+    <delete model="ir.ui.menu"
+            search="[('name', '=', 'Dashboard'), ('parent_id', '=', ref('customs_logistics_manager.menu_customs_logistics_root'))]"/>
+
+    <delete model="ir.actions.client"
+            search="[('name', '=', 'Customs Logistics Dashboard'), ('tag', '=', 'customs_logistics_dashboard')]"/>
+
+    <delete model="ir.ui.menu"
+            search="[('parent_id', '=', ref('customs_logistics_manager.menu_customs_logistics_root')), ('name', '=', 'Documents')]"/>
+
+    <delete model="ir.ui.menu"
+            search="[('name', 'in', ['Odoo Documents', 'Custom Documents', 'Custom Folders', 'Logistics Repository'])]"/>
+
+    <delete model="ir.ui.menu"
+            search="[('parent_id', '=', ref('customs_logistics_manager.menu_configuration_root')), ('name', 'in', ['Folder Setup', 'Repository Setup'])]"/>
+
+    <delete model="ir.actions.act_window"
+            search="[('res_model', 'in', ['customs.document', 'customs.document.folder', 'customs.document.tag', 'logistics.document.repo'])]"/>
+
+    <delete model="ir.ui.view"
+            search="[('model', 'in', ['customs.document', 'customs.document.folder', 'customs.document.tag', 'logistics.document.repo'])]"/>
+
+    <delete model="ir.ui.menu"
+            search="[('name', '=', 'Intercompany Shipments'), ('parent_id', '=', ref('customs_logistics_manager.menu_shipment_operations_root'))]"/>
+
+    <delete model="ir.actions.act_window"
+            search="[('name', '=', 'Intercompany Shipments'), ('res_model', '=', 'intercompany.shipment')]"/>
+
+    <delete model="ir.ui.view"
+            search="[('model', '=', 'intercompany.shipment')]"/>
+
+    <delete model="ir.sequence"
+            search="[('code', '=', 'intercompany.shipment')]"/>
+
+    <delete model="ir.model.access"
+            search="[('name', 'in', ['intercompany.shipment.internal', 'intercompany.shipment.line.internal'])]"/>
+
+    <delete model="ir.model.access"
+            search="[('name', 'in', ['customs.document.folder.internal', 'customs.document.internal', 'customs.document.tag.internal', 'logistics.document.repo.internal'])]"/>
+
+    <delete model="ir.rule"
+            search="[('name', 'in', ['Intercompany Shipment Internal Users', 'Intercompany Shipment Line Internal Users'])]"/>
+
+    <delete model="ir.rule"
+            search="[('name', 'in', ['Document Folder Internal Users', 'Customs Document Internal Users', 'Customs Document Tag Internal Users', 'Logistics Repository Internal Users'])]"/>
+
+    <delete model="ir.model.data"
+            search="[('module', '=', 'customs_logistics_manager'), ('name', 'in', ['menu_configuration_automation_settings', 'action_customs_logistics_settings', 'res_config_settings_view_form_customs_logistics', 'view_account_move_form_customs_logistics', 'menu_customs_logistics_dashboard', 'action_customs_logistics_dashboard', 'menu_document_management_root', 'menu_odoo_documents', 'menu_customs_document', 'menu_customs_document_folder', 'menu_logistics_document_repo', 'menu_configuration_folders', 'menu_configuration_repository', 'menu_intercompany_shipment', 'action_intercompany_shipment', 'view_intercompany_shipment_search', 'view_intercompany_shipment_list', 'view_intercompany_shipment_form', 'seq_intercompany_shipment', 'access_intercompany_shipment_internal', 'access_intercompany_shipment_line_internal', 'access_customs_document_folder_internal', 'access_customs_document_internal', 'access_customs_document_tag_internal', 'access_logistics_document_repo_internal', 'rule_intercompany_shipment_internal_company', 'rule_intercompany_shipment_line_internal_company', 'rule_customs_document_folder_internal_company', 'rule_customs_document_internal_company', 'rule_customs_document_tag_internal_company', 'rule_logistics_repo_internal_company'])]"/>
+
+    <delete model="ir.model.access"
+            search="[('name', 'in', ['customs.audit.log.user', 'customs.audit.log.manager', 'customs.audit.log.logistics', 'customs.audit.log.management', 'customs.audit.log.line.user', 'customs.audit.log.line.manager', 'customs.audit.log.line.logistics', 'customs.audit.log.line.management', 'customs.audit.log.product.line.user', 'customs.audit.log.product.line.manager', 'customs.audit.log.product.line.logistics', 'customs.audit.log.product.line.management', 'local.gatepass.log.customs', 'local.gatepass.log.logistics', 'local.gatepass.log.customs.manager', 'local.gatepass.log.logistics.manager', 'local.gatepass.log.management', 'local.gatepass.line.customs', 'local.gatepass.line.logistics', 'local.gatepass.line.customs.manager', 'local.gatepass.line.logistics.manager', 'local.gatepass.line.management', 'local.gatepass.product.line.customs', 'local.gatepass.product.line.logistics', 'local.gatepass.product.line.customs.manager', 'local.gatepass.product.line.logistics.manager', 'local.gatepass.product.line.management', 'gatepass.type.customs', 'gatepass.type.logistics', 'gatepass.type.customs.manager', 'gatepass.type.logistics.manager', 'gatepass.type.management', 'audit.movement.type.customs', 'audit.movement.type.logistics', 'audit.movement.type.customs.manager', 'audit.movement.type.logistics.manager', 'audit.movement.type.management', 'boe.type.customs', 'boe.type.logistics', 'boe.type.customs.manager', 'boe.type.logistics.manager', 'boe.type.management', 'boe.log.user', 'boe.log.manager', 'boe.log.logistics', 'boe.log.management', 'boe.log.line.user', 'boe.log.line.manager', 'boe.log.line.management', 'customs.document.folder.user', 'customs.document.folder.logistics', 'customs.document.folder.sales', 'customs.document.folder.customs.manager', 'customs.document.folder.logistics.manager', 'customs.document.folder.management', 'customs.document.user', 'customs.document.logistics', 'customs.document.sales', 'customs.document.customs.manager', 'customs.document.logistics.manager', 'customs.document.management', 'customs.document.tag.user', 'customs.document.tag.logistics', 'customs.document.tag.sales', 'customs.document.tag.customs.manager', 'customs.document.tag.logistics.manager', 'customs.document.tag.management', 'logistics.document.repo.logistics', 'logistics.document.repo.logistics.manager', 'logistics.document.repo.management', 'shipment.portal.record.logistics', 'shipment.portal.record.logistics.manager', 'shipment.portal.record.sales', 'shipment.portal.record.management', 'shipment.portal.product.line.logistics', 'shipment.portal.product.line.logistics.manager', 'shipment.portal.product.line.sales', 'shipment.portal.product.line.management', 'invoice.cost.visibility.logistics', 'invoice.cost.visibility.logistics.manager', 'invoice.cost.visibility.sales', 'invoice.cost.visibility.management', 'intercompany.shipment.customs', 'intercompany.shipment.logistics', 'intercompany.shipment.customs.manager', 'intercompany.shipment.logistics.manager', 'intercompany.shipment.management', 'intercompany.shipment.line.customs', 'intercompany.shipment.line.logistics', 'intercompany.shipment.line.customs.manager', 'intercompany.shipment.line.logistics.manager', 'intercompany.shipment.line.management'])]"/>
+
+    <delete model="ir.model.access"
+            search="[('name', 'in', ['customs.audit.report.wizard', 'document.release.wizard', 'gatepass.quantity.adjustment.wizard'])]"/>
+
+    <delete model="ir.ui.view"
+            search="[('name', 'in', ['customs.audit.report.wizard.form', 'gatepass.quantity.adjustment.wizard.form'])]"/>
+
+    <delete model="ir.actions.act_window"
+            search="[('name', '=', 'Customs Audit Report'), ('res_model', '=', 'customs.audit.report.wizard')]"/>
+
+    <delete model="ir.ui.menu"
+            search="[('name', '=', 'Customs Audit Report'), ('parent_id', '=', ref('customs_logistics_manager.menu_reporting_root'))]"/>
+
+    <delete model="ir.model.data"
+            search="[('module', '=', 'customs_logistics_manager'), ('name', 'in', ['view_customs_audit_report_wizard_form', 'action_customs_audit_report_wizard', 'menu_customs_audit_report', 'view_gatepass_adjustment_wizard_form', 'access_customs_audit_report_wizard', 'access_document_release_wizard', 'access_gatepass_quantity_adjustment_wizard'])]"/>
+
+    <delete model="ir.rule"
+            search="[('name', 'in', ['Customs Audit Log Multi Company', 'Customs Audit Log Line Multi Company', 'Local Gatepass Multi Company', 'Local Gatepass Line Multi Company', 'BOE Log Multi Company', 'BOE Log Line Multi Company', 'Document Folder Multi Company', 'Customs Document Multi Company', 'Customs Document Tag Multi Company', 'Logistics Repository Visibility', 'Shipment Portal Internal Company', 'Shipment Product Line Internal Company', 'Invoice Cost Visibility Multi Company', 'Invoice Cost Visibility Logistics', 'Invoice Cost Visibility Sales', 'Invoice Cost Visibility Management', 'Intercompany Shipment Visibility', 'Intercompany Shipment Line Visibility'])]"/>
+
+    <delete model="ir.model.data"
+            search="[('module', '=', 'customs_logistics_manager'), ('model', '=', 'ir.model.access'), ('name', 'not in', ['access_shipment_portal_record_portal', 'access_customs_audit_log_internal', 'access_customs_audit_log_line_internal', 'access_customs_audit_log_product_line_internal', 'access_local_gatepass_log_internal', 'access_local_gatepass_line_internal', 'access_local_gatepass_product_line_internal', 'access_gatepass_type_internal', 'access_audit_movement_type_internal', 'access_boe_type_internal', 'access_boe_log_internal', 'access_boe_log_line_internal', 'access_stock_picking_logistics_charge_internal', 'access_shipment_portal_record_internal', 'access_shipment_portal_product_line_internal', 'access_shipment_portal_charge_line_internal', 'access_intercompany_transfer_internal', 'access_intercompany_transfer_line_internal'])]"/>
+
+    <delete model="ir.model.data"
+            search="[('module', '=', 'customs_logistics_manager'), ('model', '=', 'ir.rule'), ('name', 'not in', ['rule_shipment_portal_customer', 'rule_customs_audit_log_internal_company', 'rule_customs_audit_log_product_line_internal_company', 'rule_customs_audit_log_line_internal_company', 'rule_local_gatepass_log_internal_company', 'rule_local_gatepass_product_line_internal_company', 'rule_local_gatepass_line_internal_company', 'rule_boe_log_internal_company', 'rule_boe_log_line_internal_company', 'rule_stock_picking_logistics_charge_internal_company', 'rule_shipment_portal_internal_company_base_user', 'rule_shipment_portal_product_line_internal_company', 'rule_shipment_portal_charge_line_internal_company', 'rule_intercompany_transfer_internal_company', 'rule_intercompany_transfer_line_internal_company'])]"/>
+
+    <delete model="ir.model.data"
+            search="[('module', '=', 'customs_logistics_manager'), ('model', 'in', ['res.groups', 'res.groups.privilege', 'ir.module.category'])]"/>
+</odoo>

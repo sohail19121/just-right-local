@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_view_spec_fields" model="ir.ui.view">
+        <field name="name">product.template.form.spec.fields</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+            <field name="default_code" position="after">
+                <field name="display_product_name" invisible="product_variant_count &gt; 1"/>
+                <field name="product_length" invisible="product_variant_count &gt; 1"/>
+                <field name="product_width" invisible="product_variant_count &gt; 1"/>
+                <field name="product_thickness" invisible="product_variant_count &gt; 1"/>
+                <field name="product_color" invisible="product_variant_count &gt; 1"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="product_variant_easy_edit_view_spec_fields" model="ir.ui.view">
+        <field name="name">product.product.form.easy.spec.fields</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_variant_easy_edit_view"/>
+        <field name="arch" type="xml">
+            <field name="default_code" position="after">
+                <field name="display_product_name"/>
+                <field name="product_length"/>
+                <field name="product_width"/>
+                <field name="product_thickness"/>
+                <field name="product_color"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="product_product_form_view_spec_fields" model="ir.ui.view">
+        <field name="name">product.product.form.spec.fields</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_normal_form_view"/>
+        <field name="arch" type="xml">
+            <field name="default_code" position="after">
+                <field name="display_product_name"/>
+                <field name="product_length"/>
+                <field name="product_width"/>
+                <field name="product_thickness"/>
+                <field name="product_color"/>
+            </field>
+        </field>
+    </record>
+</odoo>

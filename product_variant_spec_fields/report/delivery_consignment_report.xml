@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_delivery_consignment_document_custom">
+        <t t-call="web.external_layout">
+            <t t-set="o" t-value="o.with_context(lang=o._get_report_lang())"/>
+            <t t-set="partner" t-value="o.partner_id or (o.move_ids and o.move_ids[0].partner_id) or False"/>
+            <t t-set="delivery_partner" t-value="o.move_ids and o.move_ids[0].partner_id or o.partner_id"/>
+            <t t-set="format_number" t-value="lambda x: int(x) if x == int(x) else x"/>
+            <t t-set="moves" t-value="o.move_ids.filtered(lambda move: move.product_uom_qty)"/>
+
+            <div class="page">
+                <h2 style="margin-top: 15px;">
+                    <span>Delivery Consignment # </span>
+                    <span t-field="o.name">WH/OUT/0001</span>
+                </h2>
+
+                <div class="row mb-4">
+                    <div class="col-6">
+                        <div t-if="partner">
+                            <strong>Customer</strong>
+                            <div
+                                t-field="partner.commercial_partner_id"
+                                t-options='{"widget": "contact", "fields": ["name", "address", "phone"], "no_marker": True, "phone_icons": True}'
+                            />
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div t-if="o.should_print_delivery_address() and delivery_partner">
+                            <strong>Delivery Address</strong>
+                            <div
+                                t-out="delivery_partner"
+                                t-options='{"widget": "contact", "fields": ["name", "address", "phone"], "no_marker": True, "phone_icons": True}'
+                            />
+                        </div>
+                        <div
+                            t-elif="o.picking_type_id.code != 'internal' and o.picking_type_id.warehouse_id.partner_id"
+                        >
+                            <strong>Warehouse Address</strong>
+                            <div
+                                t-field="o.picking_type_id.warehouse_id.partner_id"
+                                t-options='{"widget": "contact", "fields": ["name", "address", "phone"], "no_marker": True, "phone_icons": True}'
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <div id="informations" class="report-wrapping-flexbox clearfix row mb-4">
+                    <div t-if="o.origin" class="col col-3 mw-100 mb-2" name="div_origin">
+                        <strong>Order</strong>
+                        <div t-field="o.origin" class="m-0">S0001</div>
+                    </div>
+                    <div t-if="o.state" class="col col-3 mw-100 mb-2" name="div_sched_date">
+                        <strong>Shipping Date</strong>
+                        <div t-if="o.state == 'done'" t-field="o.date_done" class="m-0"/>
+                        <div t-else="" t-field="o.scheduled_date" class="m-0"/>
+                    </div>
+                    <div t-if="o.user_id" class="col col-3 mw-100 mb-2" name="div_operator">
+                        <strong>Operator</strong>
+                        <div t-field="o.user_id" class="m-0">Mitchell Admin</div>
+                    </div>
+                </div>
+
+                <t t-set="shipment_details" t-value="o._get_picking_report_shipment_details()"/>
+                <div t-if="shipment_details" class="row mb-4">
+                    <div class="col-12">
+                        <h4 class="mb-2">Shipment Details</h4>
+                        <div t-foreach="shipment_details" t-as="detail" class="mb-1">
+                            <strong t-out="detail['label'] + ':'">Place of Loading:</strong>
+                            <span t-out="detail['value']">Jebel Ali</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    t-if="o.return_id and (o.return_reason_ids or o.return_additional_remarks)"
+                    class="row mb-4"
+                >
+                    <div class="col-12">
+                        <h4 class="mb-2">Return Details</h4>
+                        <div t-if="o.return_reason_ids" class="mb-2">
+                            <strong>Return Reasons:</strong>
+                            <ul class="mb-0">
+                                <li t-foreach="o.return_reason_ids" t-as="reason">
+                                    <span t-out="reason.name">Damaged goods</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div t-if="o.return_additional_remarks">
+                            <strong>Additional Remarks:</strong>
+                            <div
+                                t-out="o.return_additional_remarks"
+                                t-options="{'widget': 'text'}"
+                            >
+                                Extra remarks for the return.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <table class="table table-sm" name="delivery_consignment_move_table">
+                    <thead>
+                        <tr>
+                            <th name="th_dc_product"><strong>Product</strong></th>
+                            <th name="th_dc_ordered" class="text-end"><strong>Ordered</strong></th>
+                            <th name="th_dc_delivered" class="text-end"><strong>Delivered</strong></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="moves" t-as="move">
+                            <td>
+                                <span t-out="move._get_delivery_report_product_name()">
+                                    Customizable Desk
+                                </span>
+                                <p t-if="move._get_delivery_report_extra_description()" class="mb-0">
+                                    <span
+                                        t-out="move._get_delivery_report_extra_description()"
+                                        t-options="{'widget': 'text'}"
+                                    >
+                                        Description on transfer
+                                    </span>
+                                </p>
+                                <p
+                                    t-if="move._get_delivery_report_specification_summary()"
+                                    class="text-muted mb-0 small"
+                                >
+                                    <span t-out="move._get_delivery_report_specification_summary()">
+                                        L: 10.000 | W: 20.000 | T: 30.000 | COO: Country
+                                    </span>
+                                </p>
+                            </td>
+                            <td class="text-end">
+                                <span t-out="format_number(move.product_uom_qty)" class="text-nowrap">
+                                    3.00
+                                </span>
+                                <span t-field="move.product_uom" groups="uom.group_uom">units</span>
+                                <t t-if="move.packaging_uom_id != move.product_uom" groups="uom.group_uom">
+                                    <br/>
+                                    <span class="text-muted" t-field="move.packaging_uom_qty">1.00</span>
+                                    <span class="text-muted" t-field="move.packaging_uom_id">Pack of 6</span>
+                                </t>
+                            </td>
+                            <td class="text-end">
+                                <span t-out="format_number(move.quantity)" class="text-nowrap">3.00</span>
+                                <span t-field="move.product_uom" groups="uom.group_uom">units</span>
+                                <t t-if="move.packaging_uom_id != move.product_uom" groups="uom.group_uom">
+                                    <br/>
+                                    <span
+                                        class="text-muted"
+                                        t-esc="move.product_uom._compute_quantity(move.quantity, move.packaging_uom_id)"
+                                    >
+                                        1.00
+                                    </span>
+                                    <span class="text-muted" t-field="move.packaging_uom_id">Pack of 6</span>
+                                </t>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <t t-set="backorders" t-value="o.backorder_ids.filtered(lambda picking: picking.state not in ('done', 'cancel'))"/>
+                <div t-if="backorders">
+                    <p class="mt-4 mb-2">
+                        <strong>Remaining quantities not yet delivered:</strong>
+                    </p>
+                    <table class="table table-sm table-borderless" name="stock_backorder_table">
+                        <thead>
+                            <tr>
+                                <th name="th_sb_product"><strong>Product</strong></th>
+                                <th name="th_sb_quantity" class="text-end"><strong>Quantity</strong></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr
+                                t-foreach="backorders.mapped('move_ids').filtered(lambda move: move.product_uom_qty)"
+                                t-as="bo_line"
+                            >
+                                <td class="w-auto">
+                                    <span t-out="bo_line._get_delivery_report_product_name()">
+                                        Office Chair
+                                    </span>
+                                    <p t-if="bo_line._get_delivery_report_extra_description()" class="mb-0">
+                                        <span
+                                            t-out="bo_line._get_delivery_report_extra_description()"
+                                            t-options="{'widget': 'text'}"
+                                        >
+                                            Description on transfer
+                                        </span>
+                                    </p>
+                                    <p
+                                        t-if="bo_line._get_delivery_report_specification_summary()"
+                                        class="text-muted mb-0 small"
+                                    >
+                                        <span t-out="bo_line._get_delivery_report_specification_summary()">
+                                            L: 10.000 | W: 20.000 | T: 30.000 | COO: Country
+                                        </span>
+                                    </p>
+                                </td>
+                                <td class="text-end w-auto">
+                                    <span t-out="format_number(bo_line.product_uom_qty)">3.00</span>
+                                    <span t-field="bo_line.product_uom" groups="uom.group_uom">units</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div t-if="o.signature" class="mt32 ml64 mr4" name="signature">
+                    <div class="offset-8">
+                        <strong>Signature</strong>
+                    </div>
+                    <div class="offset-8">
+                        <img
+                            t-att-src="image_data_uri(o.signature)"
+                            style="max-height: 4cm; max-width: 8cm;"
+                        />
+                    </div>
+                    <div t-if="o.partner_id.name" class="offset-8 text-center">
+                        <p t-field="o.partner_id.name">John Doe</p>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_delivery_consignment">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t
+                    t-call="product_variant_spec_fields.report_delivery_consignment_document_custom"
+                    t-lang="o._get_report_lang()"
+                />
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_delivery_consignment" model="ir.actions.report">
+        <field name="name">Delivery Consignment</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">product_variant_spec_fields.report_delivery_consignment</field>
+        <field name="report_file">product_variant_spec_fields.report_delivery_consignment</field>
+        <field name="print_report_name">'Delivery Consignment - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

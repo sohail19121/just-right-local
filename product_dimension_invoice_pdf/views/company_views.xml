@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Company Bank Details Form View -->
+    <record id="view_company_form_bank_details" model="ir.ui.view">
+        <field name="name">res.company.form.bank.details</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="bank_details" string="Bank Details">
+                    <group>
+                        <group>
+                            <field name="bank_name"/>
+                            <field name="bank_account_number"/>
+                            <field name="bank_iban"/>
+                            <field name="bank_swift"/>
+                        </group>
+                        <group>
+                            <field name="bank_branch"/>
+                            <field name="bank_phone"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="bank_address" nolabel="1"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

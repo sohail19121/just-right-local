@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<record id="view_local_gatepass_search" model="ir.ui.view">
+    <field name="name">local.gatepass.log.search</field>
+    <field name="model">local.gatepass.log</field>
+    <field name="arch" type="xml">
+        <search string="Local Gatepasses">
+
+            <!-- Search Fields -->
+            <field name="name"/>
+            <field name="gatepass_number"/>
+            <field name="shipment_id"/>
+            <field name="transporter_id"/>
+            <field name="issue_date"/>
+
+            <!-- Filters -->
+            <filter string="Expiring Soon" name="filter_expiring" domain="[('expiry_date', '&lt;=', context_today())]"/>
+
+            <!-- Group By Filters -->
+            <filter string="Group by Type" name="group_gatepass_type" context="{'group_by': 'gatepass_type_id'}"/>
+            <filter string="Group by State" name="group_state" context="{'group_by': 'state'}"/>
+
+            <!-- Search Panel (LAST) -->
+            <searchpanel>
+                <field name="gatepass_type_id" icon="fa-random"/>
+                <field name="state" icon="fa-flag"/>
+                <field name="company_id" icon="fa-building"/>
+            </searchpanel>
+
+        </search>
+    </field>
+</record>
+
+    <record id="view_local_gatepass_list" model="ir.ui.view">
+        <field name="name">local.gatepass.log.list</field>
+        <field name="model">local.gatepass.log</field>
+        <field name="arch" type="xml">
+            <list string="Local Gatepasses"
+                  decoration-muted="state == 'draft'"
+                  decoration-info="state == 'issued'"
+                  decoration-warning="state == 'in_transit'"
+                  decoration-success="state == 'completed'">
+                <field name="name"/>
+                <field name="gatepass_number"/>
+                <field name="issue_date"/>
+                <field name="expiry_date"/>
+                <field name="gatepass_type_id"/>
+                <field name="shipment_id"/>
+                <field name="boe_id"/>
+                <field name="boe_type_id"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_local_gatepass_form" model="ir.ui.view">
+        <field name="name">local.gatepass.log.form</field>
+        <field name="model">local.gatepass.log</field>
+        <field name="arch" type="xml">
+            <form string="Local Gatepass">
+                <header>
+                    <button name="action_issue" string="Issue" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_start_transit" string="Move to Transit" type="object" class="oe_highlight" invisible="state not in ('draft', 'issued')"/>
+                    <button name="action_complete" string="Complete" type="object" invisible="state not in ('issued', 'in_transit')"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state == 'cancelled'"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+                    <button name="action_print_report" string="Print Report" type="object" class="btn-secondary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,issued,in_transit,completed,cancelled"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_open_audit_log" class="oe_stat_button" icon="fa-balance-scale" invisible="not audit_log_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Customs Audit</span>
+                            </div>
+                        </button>
+                        <button type="object" name="action_open_shipment" class="oe_stat_button" icon="fa-ship" invisible="not shipment_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Shipment</span>
+                            </div>
+                        </button>
+                        <button type="object" name="action_open_boes" class="oe_stat_button" icon="fa-file-text-o" invisible="boe_count == 0">
+                            <field name="boe_count" widget="statinfo" string="BOE"/>
+                        </button>
+                        <button type="object" name="action_open_sale_order" class="oe_stat_button" icon="fa-shopping-cart" invisible="not sale_order_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Sale Order</span>
+                            </div>
+                        </button>
+                        <button type="object" name="action_open_purchase_order" class="oe_stat_button" icon="fa-shopping-bag" invisible="not purchase_order_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Purchase Order</span>
+                            </div>
+                        </button>
+                        <button type="object" name="action_open_logistics_documents" class="oe_stat_button" icon="fa-folder-open">
+                            <field name="document_count" widget="statinfo" string="Documents"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="gatepass_number"/>
+                            <field name="gatepass_type_id"/>
+                            <field name="issue_date"/>
+                            <field name="expiry_date"/>
+                            <field name="company_id"/>
+                        </group>
+                        <group>
+                            <field name="shipment_id" readonly="1"/>
+                            <field name="shipment_type" readonly="1"/>
+                            <field name="boe_id" readonly="1" invisible="not boe_id"/>
+                            <field name="boe_type_id" readonly="1" invisible="not boe_type_id"/>
+                            <field name="boe_direction" readonly="1" invisible="not boe_direction"/>
+                            <field name="audit_log_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Products">
+                            <field name="product_line_ids" context="{'default_gatepass_id': id}" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="description"/>
+                                    <field name="hs_code"/>
+                                    <field name="uom_id"/>
+                                    <field name="sale_order_line_id" optional="hide"/>
+                                    <field name="purchase_order_line_id" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Movement Details">
+                            <group>
+                                <group>
+                                    <field name="transporter_id"/>
+                                    <field name="vehicle_number"/>
+                                    <field name="driver_name"/>
+                                    <field name="driver_license"/>
+                                </group>
+                                <group>
+                                    <field name="jafza_gate_number"/>
+                                    <field name="security_pass_number"/>
+                                    <field name="remarks"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Linked Records">
+                            <group col="2">
+                                <group string="References">
+                                    <field name="shipment_id" readonly="1"/>
+                                    <field name="boe_id" readonly="1" invisible="not boe_id"/>
+                                    <field name="picking_id" readonly="1" invisible="not picking_id"/>
+                                    <field name="audit_log_id" readonly="1"/>
+                                    <field name="sale_order_id" readonly="1"/>
+                                    <field name="purchase_order_id" readonly="1"/>
+                                </group>
+                                <group string="Shipment Summary" invisible="not shipment_id">
+                                    <field name="shipment_partner_id" readonly="1"/>
+                                    <field name="shipment_responsible_id" readonly="1"/>
+                                    <field name="shipment_type" readonly="1"/>
+                                    <field name="shipment_incoterm_id" readonly="1"/>
+                                    <field name="shipment_incoterm_location" readonly="1"/>
+                                    <field name="shipment_etd" readonly="1"/>
+                                    <field name="shipment_eta" readonly="1"/>
+                                </group>
+                            </group>
+                            <group col="2" string="Shipment Logistics" invisible="not shipment_id">
+                                <group>
+                                    <field name="shipment_container_number" readonly="1"/>
+                                    <field name="shipment_vessel_name" readonly="1"/>
+                                    <field name="shipment_flight_number" readonly="1"/>
+                                    <field name="shipment_vehicle_number" readonly="1"/>
+                                    <field name="shipment_driver_name" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="shipment_port_of_loading" readonly="1"/>
+                                    <field name="shipment_port_of_loading_country_id" readonly="1"/>
+                                    <field name="shipment_port_of_discharge" readonly="1"/>
+                                    <field name="shipment_port_of_discharge_country_id" readonly="1"/>
+                                </group>
+                            </group>
+                            <group col="2" string="BOE Details" invisible="not boe_id">
+                                <group>
+                                    <field name="boe_number" readonly="1"/>
+                                    <field name="boe_date" readonly="1"/>
+                                    <field name="boe_type_id" readonly="1"/>
+                                    <field name="boe_direction" readonly="1"/>
+                                    <field name="boe_customs_authority" readonly="1"/>
+                                    <field name="boe_customs_broker_id" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="boe_incoterm_id" readonly="1"/>
+                                    <field name="boe_incoterm_location" readonly="1"/>
+                                    <field name="boe_bl_number" readonly="1"/>
+                                    <field name="boe_container_numbers" readonly="1"/>
+                                    <field name="boe_port_of_entry" readonly="1"/>
+                                    <field name="boe_port_of_exit" readonly="1"/>
+                                </group>
+                            </group>
+                            <group col="2" string="BOE Logistics" invisible="not boe_id">
+                                <group>
+                                    <field name="boe_shipment_type" readonly="1"/>
+                                    <field name="boe_vessel_name" readonly="1"/>
+                                    <field name="boe_flight_number" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="boe_vehicle_number" readonly="1"/>
+                                    <field name="boe_driver_name" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter reload_on_post="True"/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_local_gatepass_kanban" model="ir.ui.view">
+        <field name="name">local.gatepass.log.kanban</field>
+        <field name="model">local.gatepass.log</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click">
+                            <div class="d-flex justify-content-between mb-2">
+                                <strong><field name="name"/></strong>
+                                <field name="state" widget="badge"/>
+                            </div>
+                            <div><strong>Gatepass:</strong> <field name="gatepass_number"/></div>
+                            <div><strong>Shipment:</strong> <field name="shipment_id"/></div>
+                            <div><strong>BOE:</strong> <field name="boe_id"/></div>
+                            <div class="text-muted mt-2"><field name="gatepass_type_id"/></div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_local_gatepass_pivot" model="ir.ui.view">
+        <field name="name">local.gatepass.log.pivot</field>
+        <field name="model">local.gatepass.log</field>
+        <field name="arch" type="xml">
+            <pivot string="Gatepass Analysis">
+                <field name="gatepass_type_id" type="row"/>
+                <field name="state" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_local_gatepass_graph" model="ir.ui.view">
+        <field name="name">local.gatepass.log.graph</field>
+        <field name="model">local.gatepass.log</field>
+        <field name="arch" type="xml">
+            <graph string="Gatepass Count" type="bar">
+                <field name="gatepass_type_id"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_local_gatepass_log" model="ir.actions.act_window">
+        <field name="name">Local Gatepasses</field>
+        <field name="res_model">local.gatepass.log</field>
+        <field name="view_mode">list,form,kanban,pivot,graph</field>
+        <field name="search_view_id" ref="customs_logistics_manager.view_local_gatepass_search"/>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">Create the first local gatepass log.</p>
+        </field>
+    </record>
+</odoo>

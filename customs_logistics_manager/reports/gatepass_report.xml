@@ -1,0 +1,565 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_local_gatepass" model="ir.actions.report">
+        <field name="name">Local Gatepass</field>
+        <field name="model">local.gatepass.log</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">customs_logistics_manager.report_local_gatepass_document</field>
+        <field name="report_file">customs_logistics_manager.report_local_gatepass_document</field>
+        <field name="print_report_name">'Gatepass - %s' % (object.name or '')</field>
+        <field name="binding_model_id" ref="model_local_gatepass_log"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_local_gatepass_document">
+        <t t-call="web.html_container">
+            <style>
+                .page {
+                    font-family: 'DejaVu Sans', 'Helvetica Neue', Arial, sans-serif;
+                    font-size: 10.4px;
+                    color: #2b2f33;
+                    line-height: 1.45;
+                    background: #ffffff;
+                }
+                .page .text-muted {
+                    color: #6b7280 !important;
+                }
+                .gatepass-header {
+                    background: #fff8f1;
+                    border: 1px solid #f0dcc2;
+                    border-radius: 10px;
+                    padding: 16px 18px 14px;
+                }
+                .report-kicker {
+                    font-size: 8.8px;
+                    text-transform: uppercase;
+                    letter-spacing: 1.4px;
+                    color: #8a5a13;
+                    font-weight: 700;
+                    margin-bottom: 5px;
+                }
+                .report-title {
+                    font-size: 22px;
+                    font-weight: 700;
+                    color: #7c3d12;
+                    margin: 0 0 4px;
+                }
+                .report-subtitle {
+                    font-size: 10px;
+                    color: #6b7280;
+                }
+                .header-badge {
+                    display: inline-block;
+                    min-width: 142px;
+                    text-align: left;
+                    background: #ffffff;
+                    border: 1px solid #f0dcc2;
+                    border-radius: 8px;
+                    padding: 7px 10px;
+                    box-shadow: inset 0 0 0 1px #fff7ee;
+                }
+                .badge-label {
+                    display: block;
+                    font-size: 8.4px;
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                    color: #6b7280;
+                    margin-bottom: 3px;
+                }
+                .badge-value {
+                    display: block;
+                    font-size: 12px;
+                    font-weight: 700;
+                    color: #7c3d12;
+                }
+                .meta-strip {
+                    margin-top: 12px;
+                    border-top: 1px solid #f3e6d7;
+                    padding-top: 10px;
+                }
+                .meta-item {
+                    font-size: 9.3px;
+                    color: #5f6b76;
+                }
+                .meta-item strong {
+                    color: #7c3d12;
+                    font-size: 8.6px;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                    margin-right: 4px;
+                }
+                .metric-card {
+                    border: 1px solid #f0dcc2;
+                    border-left: 4px solid #cc7a00;
+                    border-radius: 9px;
+                    background: #ffffff;
+                    padding: 10px 12px;
+                    min-height: 68px;
+                    page-break-inside: avoid;
+                }
+                .metric-label {
+                    font-size: 8.7px;
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                    color: #6b7280;
+                    font-weight: 700;
+                    margin-bottom: 5px;
+                }
+                .metric-value {
+                    font-size: 16px;
+                    font-weight: 700;
+                    line-height: 1.2;
+                    color: #7c3d12;
+                }
+                .metric-value span {
+                    font-size: inherit !important;
+                    font-weight: inherit !important;
+                    color: inherit !important;
+                }
+                .section-block {
+                    border: 1px solid #f0dcc2;
+                    border-radius: 10px;
+                    background: #ffffff;
+                    margin-bottom: 18px;
+                }
+                .section-header {
+                    padding: 10px 14px;
+                    background: #fff5e8;
+                    border-bottom: 1px solid #f0dcc2;
+                }
+                .section-number {
+                    display: inline-block;
+                    width: 24px;
+                    height: 24px;
+                    line-height: 24px;
+                    text-align: center;
+                    border-radius: 5px;
+                    background: #7c3d12;
+                    color: #ffffff;
+                    font-size: 9px;
+                    font-weight: 700;
+                    letter-spacing: 0.7px;
+                    margin-right: 8px;
+                    vertical-align: middle;
+                }
+                .section-title {
+                    display: inline-block;
+                    vertical-align: middle;
+                    font-size: 11.8px;
+                    font-weight: 700;
+                    color: #7c3d12;
+                    text-transform: uppercase;
+                    letter-spacing: 0.85px;
+                }
+                .section-body {
+                    padding: 0;
+                }
+                .info-table,
+                .movement-table,
+                .mini-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    table-layout: fixed;
+                    margin-bottom: 0;
+                }
+                .info-table th,
+                .info-table td,
+                .movement-table th,
+                .movement-table td,
+                .mini-table th,
+                .mini-table td {
+                    border: 1px solid #f0dcc2 !important;
+                    padding: 8px 9px;
+                    vertical-align: middle;
+                    word-wrap: break-word;
+                }
+                .info-table th,
+                .mini-table th {
+                    background: #fffaf4 !important;
+                    color: #5f6670;
+                    font-size: 8.9px;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 0.45px;
+                    white-space: nowrap;
+                }
+                .info-table td,
+                .mini-table td {
+                    background: #ffffff !important;
+                    color: #1f2937;
+                    font-weight: 500;
+                }
+                .movement-table thead th {
+                    background: #7c3d12 !important;
+                    color: #ffffff !important;
+                    font-size: 9px;
+                    text-transform: uppercase;
+                    letter-spacing: 0.55px;
+                    font-weight: 700;
+                }
+                .movement-table tbody td {
+                    font-size: 9.8px;
+                }
+                .movement-table tbody tr:nth-child(even) td {
+                    background: #fffdf9;
+                }
+                .remarks-box,
+                .control-box {
+                    border: 1px solid #f0dcc2;
+                    border-radius: 8px;
+                    background: #fffdf9;
+                    padding: 12px;
+                    min-height: 148px;
+                    page-break-inside: avoid;
+                }
+                .box-label {
+                    font-size: 8.8px;
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                    color: #6b7280;
+                    font-weight: 700;
+                    margin-bottom: 8px;
+                }
+                .remarks-content {
+                    font-size: 10px;
+                    color: #334155;
+                    line-height: 1.55;
+                    white-space: pre-line;
+                }
+                .footer-note {
+                    margin-top: 14px;
+                    padding-top: 10px;
+                    border-top: 1px dashed #f0dcc2;
+                    font-size: 9px;
+                    color: #6b7280;
+                    text-align: center;
+                }
+            </style>
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="gatepass-header mb-4">
+                            <div class="row align-items-center">
+                                <div class="col-8">
+                                    <div class="report-kicker">JAFZA Entry / Exit Authorization</div>
+                                    <h2 class="report-title">Local Gatepass Report</h2>
+                                    <div class="report-subtitle">
+                                        Operational snapshot for quantity control, vehicle verification, and gate movement traceability.
+                                    </div>
+                                </div>
+                                <div class="col-4 text-end">
+                                    <div class="header-badge">
+                                        <span class="badge-label">Gatepass Status</span>
+                                        <span class="badge-value"><span t-field="doc.state"/></span>
+                                    </div>
+                                    <div class="header-badge mt-2">
+                                        <span class="badge-label">Gatepass Type</span>
+                                        <span class="badge-value"><span t-field="doc.gatepass_type_id"/></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="meta-strip">
+                                <div class="row">
+                                    <div class="col-4 meta-item">
+                                        <strong>Printed</strong>
+                                        <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d %b %Y %H:%M')"/>
+                                    </div>
+                                    <div class="col-4 meta-item">
+                                        <strong>Issue Date</strong>
+                                        <span t-field="doc.issue_date"/>
+                                    </div>
+                                    <div class="col-4 meta-item">
+                                        <strong>Expiry</strong>
+                                        <span t-esc="doc.expiry_date or '—'"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-3">
+                                <div class="metric-card">
+                                    <div class="metric-label">Shipment Type</div>
+                                    <div class="metric-value">
+                                        <span t-esc="dict(doc._fields['shipment_type'].selection).get(doc.shipment_type, '—')"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="metric-card">
+                                    <div class="metric-label">Customer / Vendor</div>
+                                    <div class="metric-value">
+                                        <span t-esc="doc.shipment_partner_id.display_name if doc.shipment_partner_id else '—'"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="metric-card">
+                                    <div class="metric-label">BOE Type</div>
+                                    <div class="metric-value"><span t-esc="doc.boe_type_id.display_name if doc.boe_type_id else '—'"/></div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="metric-card">
+                                    <div class="metric-label">BOE Number</div>
+                                    <div class="metric-value"><span t-esc="doc.boe_number or '—'"/></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-block">
+                            <div class="section-header">
+                                <span class="section-number">01</span>
+                                <span class="section-title">Gatepass Overview</span>
+                            </div>
+                            <div class="section-body">
+                                <table class="table table-sm table-bordered info-table">
+                                    <tbody>
+                                        <tr>
+                                            <th style="width:18%">Reference</th>
+                                            <td style="width:32%"><span t-field="doc.name"/></td>
+                                            <th style="width:18%">Gatepass Number</th>
+                                            <td style="width:32%"><span t-field="doc.gatepass_number"/></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Company</th>
+                                            <td><span t-esc="doc.company_id.display_name if doc.company_id else '—'"/></td>
+                                            <th>Expiry Date</th>
+                                            <td><span t-esc="doc.expiry_date or '—'"/></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Shipment</th>
+                                            <td><span t-esc="doc.shipment_id.display_name if doc.shipment_id else '—'"/></td>
+                                            <th>Shipment Type</th>
+                                            <td><span t-esc="dict(doc._fields['shipment_type'].selection).get(doc.shipment_type, '—')"/></td>
+                                        </tr>
+                                        <tr>
+                                            <th>BOE</th>
+                                            <td><span t-esc="doc.boe_id.display_name if doc.boe_id else '—'"/></td>
+                                            <th>BOE Type</th>
+                                            <td><span t-esc="doc.boe_type_id.display_name if doc.boe_type_id else '—'"/></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Audit Log</th>
+                                            <td><span t-esc="doc.audit_log_id.display_name if doc.audit_log_id else '—'"/></td>
+                                            <th>Transfer</th>
+                                            <td><span t-esc="doc.picking_id.display_name if doc.picking_id else '—'"/></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Sale Order</th>
+                                            <td><span t-esc="doc.sale_order_id.display_name if doc.sale_order_id else '—'"/></td>
+                                            <th>Purchase Order</th>
+                                            <td><span t-esc="doc.purchase_order_id.display_name if doc.purchase_order_id else '—'"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="section-block" t-if="doc.shipment_id or doc.boe_id">
+                            <div class="section-header">
+                                <span class="section-number">02</span>
+                                <span class="section-title">Shipment &amp; BOE Details</span>
+                            </div>
+                            <div class="section-body">
+                                <table class="table table-sm table-bordered info-table">
+                                    <tbody>
+                                        <tr>
+                                            <th style="width:18%">Customer / Vendor</th>
+                                            <td style="width:32%"><span t-esc="doc.shipment_partner_id.display_name if doc.shipment_partner_id else '—'"/></td>
+                                            <th style="width:18%">Responsible</th>
+                                            <td style="width:32%"><span t-esc="doc.shipment_responsible_id.display_name if doc.shipment_responsible_id else '—'"/></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Shipment Incoterm</th>
+                                            <td><span t-esc="doc.shipment_incoterm_id.display_name if doc.shipment_incoterm_id else '—'"/></td>
+                                            <th>Shipment Incoterm Location</th>
+                                            <td><span t-esc="doc.shipment_incoterm_location or '—'"/></td>
+                                        </tr>
+                                        <tr>
+                                            <th>ETD / ETA</th>
+                                            <td><span t-esc="'%s / %s' % (doc.shipment_etd or '—', doc.shipment_eta or '—')"/></td>
+                                            <th>Loading / Discharge</th>
+                                            <td>
+                                                <span t-esc="'%s / %s' % (doc.shipment_port_of_loading or '—', doc.shipment_port_of_discharge or '—')"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>BOE Date</th>
+                                            <td><span t-esc="doc.boe_date or '—'"/></td>
+                                            <th>BOE Direction</th>
+                                            <td><span t-esc="dict(doc._fields['boe_direction'].selection).get(doc.boe_direction, '—')"/></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Customs Authority</th>
+                                            <td><span t-esc="doc.boe_customs_authority or '—'"/></td>
+                                            <th>Customs Broker</th>
+                                            <td><span t-esc="doc.boe_customs_broker_id.display_name if doc.boe_customs_broker_id else '—'"/></td>
+                                        </tr>
+                                        <tr>
+                                            <th>BL Number</th>
+                                            <td><span t-esc="doc.boe_bl_number or '—'"/></td>
+                                            <th>Container Numbers</th>
+                                            <td><span t-esc="doc.boe_container_numbers or doc.shipment_container_number or '—'"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="section-block" t-if="doc.product_line_ids">
+                            <div class="section-header">
+                                <span class="section-number">03</span>
+                                <span class="section-title">Product Breakdown</span>
+                            </div>
+                            <div class="section-body">
+                                <table class="table table-sm table-bordered movement-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:7%">#</th>
+                                            <th style="width:30%">Product</th>
+                                            <th style="width:12%">UOM</th>
+                                            <th class="text-end" style="width:17%">Estimated Inward</th>
+                                            <th class="text-end" style="width:17%">Actual Inward</th>
+                                            <th class="text-end" style="width:17%">Outward Qty</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="doc.product_line_ids" t-as="product_line">
+                                            <td class="text-center text-muted"><t t-esc="product_line_index + 1"/></td>
+                                            <td><span t-esc="product_line.product_id.display_name if product_line.product_id else '—'"/></td>
+                                            <td><span t-esc="product_line.uom_id.name if product_line.uom_id else '—'"/></td>
+                                            <td class="text-end"><span t-field="product_line.estimated_inward_qty"/></td>
+                                            <td class="text-end"><span t-field="product_line.actual_inward_qty"/></td>
+                                            <td class="text-end"><span t-field="product_line.outward_qty"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="section-block">
+                            <div class="section-header">
+                                <span class="section-number">04</span>
+                                <span class="section-title">Transport &amp; Access Details</span>
+                            </div>
+                            <div class="section-body">
+                                <table class="table table-sm table-bordered info-table">
+                                    <tbody>
+                                        <tr>
+                                            <th style="width:18%">Transporter</th>
+                                            <td style="width:32%"><span t-esc="doc.transporter_id.display_name if doc.transporter_id else '—'"/></td>
+                                            <th style="width:18%">Vehicle Number</th>
+                                            <td style="width:32%"><span t-esc="doc.vehicle_number or '—'"/></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Driver Name</th>
+                                            <td><span t-esc="doc.driver_name or '—'"/></td>
+                                            <th>Driver License</th>
+                                            <td><span t-esc="doc.driver_license or '—'"/></td>
+                                        </tr>
+                                        <tr>
+                                            <th>JAFZA Gate</th>
+                                            <td><span t-esc="doc.jafza_gate_number or '—'"/></td>
+                                            <th>Security Pass</th>
+                                            <td><span t-esc="doc.security_pass_number or '—'"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="section-block">
+                            <div class="section-header">
+                                <span class="section-number">05</span>
+                                <span class="section-title">Movement History</span>
+                            </div>
+                            <div class="section-body">
+                                <table class="table table-sm table-bordered movement-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:7%">#</th>
+                                            <th style="width:13%">Date</th>
+                                            <th style="width:20%">Product</th>
+                                            <th style="width:13%">Movement</th>
+                                            <th class="text-end" style="width:11%">Quantity</th>
+                                            <th class="text-end" style="width:14%">Running Balance</th>
+                                            <th style="width:12%">UOM</th>
+                                            <th style="width:16%">Reference</th>
+                                            <th style="width:14%">Verified By</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="doc.gatepass_line_ids" t-as="line">
+                                            <td class="text-center text-muted"><t t-esc="line_index + 1"/></td>
+                                            <td><span t-field="line.movement_date"/></td>
+                                            <td><span t-esc="line.product_id.display_name if line.product_id else '—'"/></td>
+                                            <td><span t-field="line.movement_type"/></td>
+                                            <td class="text-end"><span t-field="line.quantity"/></td>
+                                            <td class="text-end"><strong><span t-field="line.running_balance"/></strong></td>
+                                            <td><span t-esc="line.uom_id.name if line.uom_id else '—'"/></td>
+                                            <td><span t-esc="line.reference or '—'"/></td>
+                                            <td><span t-esc="line.verified_by.display_name if line.verified_by else '—'"/></td>
+                                        </tr>
+                                        <tr t-if="not doc.gatepass_line_ids">
+                                            <td colspan="9" class="text-center text-muted" style="padding:16px;">
+                                                No movement history recorded for this gatepass.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="section-block">
+                            <div class="section-header">
+                                <span class="section-number">06</span>
+                                <span class="section-title">Remarks &amp; Control Notes</span>
+                            </div>
+                            <div class="section-body" style="padding:14px;">
+                                <div class="row">
+                                    <div class="col-7">
+                                        <div class="remarks-box">
+                                            <div class="box-label">Remarks</div>
+                                            <div class="remarks-content">
+                                                <span t-field="doc.remarks" t-if="doc.remarks"/>
+                                                <span class="text-muted" t-if="not doc.remarks">No remarks recorded.</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-5">
+                                        <div class="control-box">
+                                            <div class="box-label">Control Summary</div>
+                                            <table class="table table-sm table-bordered mini-table">
+                                                <tbody>
+                                                    <tr>
+                                                        <th style="width:42%">Status</th>
+                                                        <td><span t-field="doc.state"/></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Type</th>
+                                                        <td><span t-field="doc.gatepass_type_id"/></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Expiry Date</th>
+                                                        <td><span t-esc="doc.expiry_date or '—'"/></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="footer-note">
+                            This is a computer-generated gatepass document. Generated on
+                            <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d %B %Y at %H:%M')"/>.
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

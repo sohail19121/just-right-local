@@ -1,0 +1,616 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_customs_audit_log" model="ir.actions.report">
+        <field name="name">Customs Audit Log</field>
+        <field name="model">customs.audit.log</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">customs_logistics_manager.report_customs_audit_log_document</field>
+        <field name="report_file">customs_logistics_manager.report_customs_audit_log_document</field>
+        <field name="print_report_name">'Customs Audit - %s' % (object.name or '')</field>
+        <field name="binding_model_id" ref="model_customs_audit_log"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_customs_audit_log_document">
+        <t t-call="web.html_container">
+            <style>
+                .page {
+                    font-family: 'DejaVu Sans', 'Helvetica Neue', Arial, sans-serif;
+                    font-size: 10.3px;
+                    color: #243b53;
+                    line-height: 1.45;
+                    background: #ffffff;
+                }
+                .page .text-muted {
+                    color: #7b8794 !important;
+                }
+                .report-shell {
+                    border: 1px solid #d9e2ec;
+                    border-radius: 16px;
+                    overflow: hidden;
+                    background: linear-gradient(180deg, #f8fbfe 0, #ffffff 190px);
+                }
+                .report-topbar {
+                    height: 8px;
+                    background: linear-gradient(90deg, #0f4c81 0, #1572a1 55%, #1da89c 100%);
+                }
+                .report-header {
+                    padding: 20px 22px 14px;
+                }
+                .report-label {
+                    font-size: 8.6px;
+                    text-transform: uppercase;
+                    letter-spacing: 1.4px;
+                    color: #0f4c81;
+                    font-weight: 700;
+                }
+                .report-title {
+                    margin: 4px 0 6px;
+                    font-size: 25px;
+                    font-weight: 700;
+                    color: #102a43;
+                    letter-spacing: 0.2px;
+                }
+                .report-copy {
+                    font-size: 10px;
+                    color: #52606d;
+                    max-width: 88%;
+                }
+                .ref-box {
+                    background: #ffffff;
+                    border: 1px solid #d9e6f2;
+                    border-radius: 14px;
+                    padding: 12px 14px;
+                    box-shadow: 0 8px 22px rgba(15, 76, 129, 0.06);
+                }
+                .ref-label {
+                    font-size: 8px;
+                    text-transform: uppercase;
+                    letter-spacing: 1.2px;
+                    color: #7b8794;
+                    font-weight: 700;
+                    margin-bottom: 3px;
+                }
+                .ref-value {
+                    font-size: 22px;
+                    font-weight: 700;
+                    color: #0b2540;
+                    line-height: 1.15;
+                }
+                .ref-value span {
+                    font-size: inherit !important;
+                    font-weight: inherit !important;
+                    color: inherit !important;
+                }
+                .pill-row {
+                    margin-top: 10px;
+                }
+                .status-pill,
+                .type-pill {
+                    display: inline-block;
+                    border-radius: 999px;
+                    padding: 6px 10px 5px;
+                    font-size: 8.5px;
+                    text-transform: uppercase;
+                    letter-spacing: 0.9px;
+                    font-weight: 700;
+                    margin-left: 6px;
+                }
+                .status-pill {
+                    background: #0f4c81;
+                    color: #ffffff;
+                }
+                .type-pill {
+                    background: #e6f6f3;
+                    color: #12756a;
+                    border: 1px solid #bce7df;
+                }
+                .summary-band {
+                    padding: 0 22px 18px;
+                }
+                .summary-card {
+                    background: #ffffff;
+                    border: 1px solid #d9e2ec;
+                    border-radius: 12px;
+                    padding: 11px 12px;
+                    min-height: 74px;
+                    box-shadow: 0 5px 12px rgba(15, 23, 42, 0.04);
+                }
+                .summary-label {
+                    font-size: 8.4px;
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                    color: #7b8794;
+                    font-weight: 700;
+                    margin-bottom: 6px;
+                }
+                .summary-value {
+                    font-size: 15px;
+                    font-weight: 700;
+                    color: #102a43;
+                    line-height: 1.2;
+                }
+                .summary-value span {
+                    font-size: inherit !important;
+                    font-weight: inherit !important;
+                    color: inherit !important;
+                }
+                .section-block {
+                    margin: 0 22px 16px;
+                    border: 1px solid #d9e2ec;
+                    border-radius: 14px;
+                    background: #ffffff;
+                    page-break-inside: avoid;
+                    overflow: hidden;
+                }
+                .section-header {
+                    padding: 12px 15px;
+                    background: linear-gradient(180deg, #f7fafc 0, #eef4f8 100%);
+                    border-bottom: 1px solid #d9e2ec;
+                }
+                .section-id {
+                    display: inline-block;
+                    width: 28px;
+                    height: 28px;
+                    line-height: 28px;
+                    text-align: center;
+                    border-radius: 8px;
+                    background: #102a43;
+                    color: #ffffff;
+                    font-size: 9px;
+                    font-weight: 700;
+                    letter-spacing: 0.8px;
+                    margin-right: 8px;
+                    vertical-align: middle;
+                }
+                .section-title {
+                    display: inline-block;
+                    vertical-align: middle;
+                    font-size: 11.8px;
+                    font-weight: 700;
+                    color: #102a43;
+                    text-transform: uppercase;
+                    letter-spacing: 0.85px;
+                }
+                .section-pad {
+                    padding: 15px;
+                }
+                .info-table,
+                .product-table,
+                .charge-table,
+                .timeline-table,
+                .mini-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    table-layout: fixed;
+                    margin-bottom: 0;
+                }
+                .info-table th,
+                .info-table td,
+                .product-table th,
+                .product-table td,
+                .charge-table th,
+                .charge-table td,
+                .timeline-table th,
+                .timeline-table td,
+                .mini-table th,
+                .mini-table td {
+                    border: 1px solid #d9e2ec !important;
+                    padding: 8px 9px;
+                    vertical-align: middle;
+                    word-wrap: break-word;
+                }
+                .info-table th,
+                .mini-table th {
+                    background: #f8fafc !important;
+                    color: #486581;
+                    font-size: 8.7px;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 0.45px;
+                    white-space: nowrap;
+                }
+                .info-table td,
+                .mini-table td {
+                    background: #ffffff !important;
+                    color: #102a43;
+                    font-weight: 500;
+                }
+                .product-table thead th,
+                .charge-table thead th,
+                .timeline-table thead th {
+                    background: #12344d !important;
+                    color: #ffffff !important;
+                    font-size: 8.9px;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 0.55px;
+                }
+                .product-table tbody td,
+                .charge-table tbody td,
+                .timeline-table tbody td {
+                    font-size: 9.7px;
+                }
+                .product-table tbody tr:nth-child(even) td,
+                .charge-table tbody tr:nth-child(even) td,
+                .timeline-table tbody tr:nth-child(even) td {
+                    background: #fbfdff;
+                }
+                .highlight-note {
+                    margin-top: 12px;
+                    padding: 11px 12px;
+                    border-radius: 10px;
+                    background: #f0f7ff;
+                    border: 1px solid #d4e6f7;
+                    color: #36536b;
+                    font-size: 9.6px;
+                }
+                .record-card,
+                .remarks-card,
+                .control-card {
+                    border: 1px solid #d9e2ec;
+                    border-radius: 12px;
+                    background: #fbfdff;
+                    padding: 12px;
+                    page-break-inside: avoid;
+                }
+                .card-title {
+                    font-size: 8.7px;
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                    color: #7b8794;
+                    font-weight: 700;
+                    margin-bottom: 8px;
+                }
+                .remarks-content {
+                    min-height: 94px;
+                    color: #334e68;
+                    font-size: 10px;
+                    line-height: 1.55;
+                    white-space: pre-line;
+                }
+                .signature-block {
+                    margin-top: 14px;
+                }
+                .signature-line {
+                    height: 30px;
+                    border-bottom: 1.4px solid #52606d;
+                    margin-bottom: 6px;
+                }
+                .signature-label {
+                    font-size: 8.8px;
+                    text-transform: uppercase;
+                    letter-spacing: 0.8px;
+                    color: #7b8794;
+                    font-weight: 700;
+                }
+                .footer-note {
+                    margin: 6px 22px 0;
+                    padding: 10px 0 4px;
+                    border-top: 1px dashed #cbd2d9;
+                    font-size: 9px;
+                    color: #7b8794;
+                    text-align: center;
+                }
+            </style>
+
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <t t-set="product_total_count" t-value="doc.product_line_count or (1 if doc.product_id else 0)"/>
+                    <t t-set="product_names" t-value="', '.join(doc.product_line_ids.mapped('product_id.display_name')) if doc.product_line_ids else (doc.product_id.display_name if doc.product_id else 'N/A')"/>
+                    <t t-set="charge_count" t-value="len(doc.charge_line_ids)"/>
+                    <t t-set="timeline_section_no" t-value="'03' if not doc.charge_line_ids else '04'"/>
+                    <t t-set="final_section_no" t-value="'04' if not doc.charge_line_ids else '05'"/>
+
+                    <div class="page">
+                        <div class="report-shell">
+                            <div class="report-topbar"/>
+
+                            <div class="report-header">
+                                <div class="row align-items-start">
+                                    <div class="col-7">
+                                        <div class="report-label">
+                                            <span t-esc="doc.company_id.display_name if doc.company_id else 'Customs Logistics'"/>
+                                        </div>
+                                        <div class="report-title">Customs Audit Report</div>
+                                        <div class="report-copy">
+                                            Professional review document for customs movement validation, linked source tracking, financial visibility, and audit-ready record keeping.
+                                        </div>
+                                    </div>
+                                    <div class="col-5 text-end">
+                                        <div class="ref-box">
+                                            <div class="ref-label">Audit Reference</div>
+                                            <div class="ref-value"><span t-field="doc.name"/></div>
+                                            <div class="pill-row">
+                                                <span class="status-pill"><span t-field="doc.state"/></span>
+                                                <span class="type-pill"><span t-field="doc.movement_type_id"/></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="summary-band">
+                                <div class="row">
+                                    <div class="col-3">
+                                        <div class="summary-card">
+                                            <div class="summary-label">Movement Date</div>
+                                            <div class="summary-value"><span t-field="doc.date"/></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="summary-card">
+                                            <div class="summary-label">Reference Number</div>
+                                            <div class="summary-value"><span t-esc="doc.reference_number or 'N/A'"/></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="summary-card">
+                                            <div class="summary-label">Declared Value</div>
+                                            <div class="summary-value"><span t-field="doc.declared_value"/></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="summary-card">
+                                            <div class="summary-label">Products</div>
+                                            <div class="summary-value"><t t-esc="product_total_count"/></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="section-block">
+                                <div class="section-header">
+                                    <span class="section-id">01</span>
+                                    <span class="section-title">Audit Snapshot</span>
+                                </div>
+                                <div class="section-pad">
+                                    <table class="table table-sm table-bordered info-table">
+                                        <tbody>
+                                            <tr>
+                                                <th style="width:18%">Audit Reference</th>
+                                                <td style="width:32%"><span t-field="doc.name"/></td>
+                                                <th style="width:18%">Movement Type</th>
+                                                <td style="width:32%"><span t-field="doc.movement_type_id"/></td>
+                                            </tr>
+                                            <tr>
+                                                <th>Partner</th>
+                                                <td><span t-esc="doc.partner_id.display_name if doc.partner_id else 'N/A'"/></td>
+                                                <th>Company</th>
+                                                <td><span t-esc="doc.company_id.display_name if doc.company_id else 'N/A'"/></td>
+                                            </tr>
+                                            <tr>
+                                                <th>Customs Officer</th>
+                                                <td><span t-esc="doc.customs_officer or 'N/A'"/></td>
+                                                <th>Printed On</th>
+                                                <td><span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d %b %Y %H:%M')"/></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+
+                                    <div class="highlight-note">
+                                        <strong>Products Covered:</strong>
+                                        <span t-esc="product_names"/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="section-block">
+                                <div class="section-header">
+                                    <span class="section-id">02</span>
+                                    <span class="section-title">Product Details</span>
+                                </div>
+                                <table class="table table-sm table-bordered product-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:5%">#</th>
+                                            <th style="width:21%">Product</th>
+                                            <th style="width:23%">Description</th>
+                                            <th style="width:12%">HS Code</th>
+                                            <th style="width:11%">Origin</th>
+                                            <th style="width:9%">UOM</th>
+                                            <th class="text-end" style="width:9%">Unit Value</th>
+                                            <th class="text-end" style="width:10%">Total Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="doc.product_line_ids" t-as="product_line">
+                                            <td class="text-center text-muted"><t t-esc="product_line_index + 1"/></td>
+                                            <td><strong><span t-field="product_line.product_id"/></strong></td>
+                                            <td><span t-esc="product_line.description or 'N/A'"/></td>
+                                            <td><span t-esc="product_line.hs_code or 'N/A'"/></td>
+                                            <td><span t-esc="product_line.country_of_origin.name if product_line.country_of_origin else 'N/A'"/></td>
+                                            <td><span t-esc="product_line.uom_id.name if product_line.uom_id else 'N/A'"/></td>
+                                            <td class="text-end"><span t-field="product_line.unit_value"/></td>
+                                            <td class="text-end"><strong><span t-field="product_line.total_value"/></strong></td>
+                                        </tr>
+                                        <tr t-if="not doc.product_line_ids">
+                                            <td class="text-center">1</td>
+                                            <td><strong><span t-field="doc.product_id"/></strong></td>
+                                            <td>N/A</td>
+                                            <td><span t-esc="doc.hs_code or 'N/A'"/></td>
+                                            <td><span t-esc="doc.country_of_origin.name if doc.country_of_origin else 'N/A'"/></td>
+                                            <td><span t-esc="doc.uom_id.name if doc.uom_id else 'N/A'"/></td>
+                                            <td class="text-end">N/A</td>
+                                            <td class="text-end"><strong><span t-field="doc.declared_value"/></strong></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="section-block" t-if="doc.charge_line_ids">
+                                <div class="section-header">
+                                    <span class="section-id">03</span>
+                                    <span class="section-title">Charges Summary</span>
+                                </div>
+                                <table class="table table-sm table-bordered charge-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:5%">#</th>
+                                            <th style="width:23%">Charge</th>
+                                            <th style="width:24%">Description</th>
+                                            <th class="text-end" style="width:8%">Qty</th>
+                                            <th style="width:10%">UOM</th>
+                                            <th class="text-end" style="width:10%">Unit Price</th>
+                                            <th class="text-end" style="width:10%">Subtotal</th>
+                                            <th class="text-end" style="width:10%">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="doc.charge_line_ids" t-as="charge_line">
+                                            <td class="text-center text-muted"><t t-esc="charge_line_index + 1"/></td>
+                                            <td><span t-esc="charge_line.charge_product_tmpl_id.display_name if charge_line.charge_product_tmpl_id else 'N/A'"/></td>
+                                            <td><span t-esc="charge_line.description or 'N/A'"/></td>
+                                            <td class="text-end"><span t-field="charge_line.quantity"/></td>
+                                            <td><span t-esc="charge_line.uom_id.name if charge_line.uom_id else 'N/A'"/></td>
+                                            <td class="text-end"><span t-field="charge_line.price_unit"/></td>
+                                            <td class="text-end"><span t-field="charge_line.amount_subtotal"/></td>
+                                            <td class="text-end"><strong><span t-field="charge_line.amount_total"/></strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="6" class="text-end"><strong>Charge Totals</strong></td>
+                                            <td class="text-end"><strong><span t-field="doc.charge_untaxed_amount"/></strong></td>
+                                            <td class="text-end"><strong><span t-field="doc.charge_total"/></strong></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="section-block">
+                                <div class="section-header">
+                                    <span class="section-id"><t t-esc="timeline_section_no"/></span>
+                                    <span class="section-title">Audit Timeline</span>
+                                </div>
+                                <table class="table table-sm table-bordered timeline-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:6%">#</th>
+                                            <th style="width:16%">Date</th>
+                                            <th style="width:20%">Reference</th>
+                                            <th style="width:40%">Description</th>
+                                            <th class="text-end" style="width:18%">Running Balance</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="doc.audit_line_ids" t-as="line">
+                                            <td class="text-center text-muted"><t t-esc="line_index + 1"/></td>
+                                            <td><span t-field="line.date"/></td>
+                                            <td><span t-esc="line.reference or 'N/A'"/></td>
+                                            <td><span t-esc="line.description or 'N/A'"/></td>
+                                            <td class="text-end"><strong><span t-field="line.running_balance"/></strong></td>
+                                        </tr>
+                                        <tr t-if="not doc.audit_line_ids">
+                                            <td colspan="5" class="text-center text-muted" style="padding:16px;">
+                                                No movement lines recorded for this audit.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="section-block">
+                                <div class="section-header">
+                                    <span class="section-id"><t t-esc="final_section_no"/></span>
+                                    <span class="section-title">Linked Records And Remarks</span>
+                                </div>
+                                <div class="section-pad">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <div class="record-card">
+                                                <div class="card-title">Source Links</div>
+                                                <table class="table table-sm table-bordered mini-table">
+                                                    <tbody>
+                                                        <tr>
+                                                            <th>Shipment</th>
+                                                            <td><span t-esc="doc.shipment_id.display_name if doc.shipment_id else 'N/A'"/></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Transfer</th>
+                                                            <td><span t-esc="doc.picking_id.display_name if doc.picking_id else 'N/A'"/></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Sale Order</th>
+                                                            <td><span t-esc="doc.source_sale_order_id.display_name if doc.source_sale_order_id else 'N/A'"/></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Purchase Order</th>
+                                                            <td><span t-esc="doc.source_purchase_order_id.display_name if doc.source_purchase_order_id else 'N/A'"/></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Source BOE</th>
+                                                            <td><span t-esc="doc.source_boe_id.display_name if doc.source_boe_id else 'N/A'"/></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Invoice / Bill</th>
+                                                            <td><span t-esc="doc.source_invoice_id.display_name if doc.source_invoice_id else 'N/A'"/></td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="remarks-card mb-3">
+                                                <div class="card-title">Remarks</div>
+                                                <div class="remarks-content">
+                                                    <span t-field="doc.remarks" t-if="doc.remarks"/>
+                                                    <span class="text-muted" t-if="not doc.remarks">No remarks recorded.</span>
+                                                </div>
+                                            </div>
+
+                                            <div class="control-card">
+                                                <div class="card-title">Control Summary</div>
+                                                <table class="table table-sm table-bordered mini-table">
+                                                    <tbody>
+                                                        <tr>
+                                                            <th>Product Count</th>
+                                                            <td><t t-esc="product_total_count"/></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Charge Lines</th>
+                                                            <td><t t-esc="charge_count"/></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Gatepasses</th>
+                                                            <td><t t-esc="doc.gatepass_count"/></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Created By</th>
+                                                            <td><span t-esc="doc.create_uid.display_name if doc.create_uid else 'N/A'"/></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Last Updated</th>
+                                                            <td>
+                                                                <span t-field="doc.write_date" t-if="doc.write_date"/>
+                                                                <span t-if="not doc.write_date">N/A</span>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+
+                                                <div class="row signature-block">
+                                                    <div class="col-6">
+                                                        <div class="signature-line"/>
+                                                        <div class="signature-label">Prepared By</div>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <div class="signature-line"/>
+                                                        <div class="signature-label">Approved By</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="footer-note">
+                                This is a computer-generated customs audit document. Generated on
+                                <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d %B %Y at %H:%M')"/>.
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

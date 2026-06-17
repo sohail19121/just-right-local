@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_shipment_detail_breadcrumbs" inherit_id="customs_logistics_manager.portal_shipment_breadcrumbs" priority="40">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="shipment" class="breadcrumb-item active text-amber font-monospace small">
+                <i class="fa fa-caret-right mx-1 text-muted"></i>
+                <span t-field="shipment.name"/>
+            </li>
+        </xpath>
+    </template>
+
+    <template id="portal_shipment_detail" name="Portal Shipment Detail">
+        <t t-call="portal.portal_layout">
+            <div class="o_portal_wrap p-3 style-industrial-dashboard">
+                
+                <div class="card border-amber rounded-0 mb-4 position-relative style-hud-header shadow-lg" style="background-color: #0c0d14 !important;">
+                    <div class="card-body p-4 font-monospace">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                            <div>
+                                <div class="text-amber-dim small tracking-widest fw-bold mb-2" style="font-size: 0.7rem;">VECTOR MATRIX // DETAIL_VIEW</div>
+                                <h1 class="h2 mb-2 text-white fw-bold"><i class="fa fa-cube text-amber me-2"></i><span t-field="shipment.name"/></h1>
+                                <div class="text-muted small">Live telemetry tracking, commercial visibility configurations, and operational progress modules.</div>
+                            </div>
+                            <div class="d-flex flex-column align-items-start align-items-lg-end gap-2">
+                                <t t-set="status_color" t-value="'#ffb700' if shipment.state == 'completed' else '#ffffff' if shipment.state == 'sent_to_customer' else '#888888'"/>
+                                <t t-set="status_bg" t-value="'rgba(255, 183, 0, 0.1)' if shipment.state == 'completed' else 'rgba(255, 255, 255, 0.05)' if shipment.state == 'sent_to_customer' else 'rgba(40, 40, 40, 0.4)'"/>
+                                <span class="d-inline-block text-uppercase fw-bold tracking-widest px-3 py-1" 
+                                      t-attf-style="font-size: 0.75rem; color: #{status_color}; background-color: #{status_bg}; border: 1px solid #{status_color}; box-shadow: 0 0 10px #{status_bg};">
+                                    <i class="fa fa-dot-circle text-blink me-1"></i>
+                                    <span t-field="shipment.state"/>
+                                </span>
+                                
+                                <span t-if="shipment.portal_order_reference" class="badge border rounded-0 px-2 py-1 small" style="background-color: #030305 !important; border-color: #2a2c35 !important; color: #8a94a6 !important;">
+                                    <t t-esc="shipment.portal_order_label"/>:
+                                    <strong class="text-white ms-1"><t t-esc="shipment.portal_order_reference"/></strong>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mt-4" style="border-top: 1px solid #2a2c35 !important; padding-top: 1rem;">
+                            <div class="col-12 col-md-6 col-xl-3">
+                                <div class="p-3 h-100" style="background-color: #030305 !important; border: 1px solid #2a2c35 !important;">
+                                    <div class="style-micro-label">TRANSIT MODE</div>
+                                    <div class="fs-5 text-white fw-semibold mt-1 text-uppercase">
+                                        <i t-attf-class="fa #{'fa-ship' if shipment.shipment_type == 'sea' else 'fa-plane' if shipment.shipment_type == 'air' else 'fa-truck'} me-2 text-amber"></i>
+                                        <span t-field="shipment.shipment_type"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-xl-3">
+                                <div class="p-3 h-100" style="background-color: #030305 !important; border: 1px solid #2a2c35 !important;">
+                                    <div class="style-micro-label">CARGO BAY / UNIT ID</div>
+                                    <div class="fs-5 text-amber fw-bold mt-1">
+                                        <span t-field="shipment.container_number"/>
+                                        <span t-if="not shipment.container_number" class="text-muted opacity-30">// NULL //</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-xl-3">
+                                <div class="p-3 h-100" style="background-color: #030305 !important; border: 1px solid #2a2c35 !important;">
+                                    <div class="style-micro-label">TEMPORAL ETD</div>
+                                    <div class="fs-5 text-white mt-1">
+                                        <span t-field="shipment.etd"/>
+                                        <span t-if="not shipment.etd" class="text-muted opacity-30">// PENDING //</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-xl-3">
+                                <div class="p-3 h-100" style="background-color: #030305 !important; border: 1px solid #2a2c35 !important;">
+                                    <div class="style-micro-label">TEMPORAL ETA</div>
+                                    <div class="fs-5 text-amber-bright mt-1 fw-bold">
+                                        <span t-field="shipment.eta"/>
+                                        <span t-if="not shipment.eta" class="text-muted opacity-30">// CALC //</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4 font-monospace">
+                    <div class="col-6 col-md-3">
+                        <div class="card rounded-0 shadow-sm panel-hover-glow" style="background-color: #0c0d14 !important; border: 1px solid #2a2c35 !important;">
+                            <div class="card-body p-3">
+                                <div class="style-micro-label">QUANTUM PRODUCTS</div>
+                                <div class="fs-3 fw-bold text-white mt-2"><span t-field="shipment.product_line_count"/> <span class="fs-6 text-muted fw-normal">LINES</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="card rounded-0 shadow-sm panel-hover-glow" style="background-color: #0c0d14 !important; border: 1px solid #2a2c35 !important;">
+                            <div class="card-body p-3">
+                                <div class="style-micro-label">CUSTOMS AUDITS</div>
+                                <div class="fs-3 fw-bold text-white mt-2"><span t-field="shipment.customs_audit_log_count"/> <span class="fs-6 text-muted fw-normal">LOGS</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="card rounded-0 shadow-sm panel-hover-glow" style="background-color: #0c0d14 !important; border: 1px solid #2a2c35 !important;">
+                            <div class="card-body p-3">
+                                <div class="style-micro-label">BOE COMPLIANCE</div>
+                                <div class="fs-3 fw-bold text-amber mt-2"><span t-field="shipment.boe_log_count"/> <span class="fs-6 text-amber-dim fw-normal">RECS</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="card rounded-0 shadow-sm panel-hover-glow" style="background-color: #0c0d14 !important; border: 1px solid #2a2c35 !important;">
+                            <div class="card-body p-3">
+                                <div class="style-micro-label">GATEPASS CODES</div>
+                                <div class="fs-3 fw-bold text-white mt-2"><span t-field="shipment.gatepass_count"/> <span class="fs-6 text-muted fw-normal">ISSUES</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4 font-monospace">
+                    <div class="col-12 col-xl-7">
+                        <div class="card rounded-0 h-100 shadow-lg" style="background-color: #0c0d14 !important; border: 1px solid #2a2c35 !important;">
+                            <div class="card-header border-0 py-3" style="background-color: #11131f !important; border-bottom: 1px solid #2a2c35 !important;">
+                                <h4 class="mb-0 text-uppercase tracking-wider style-section-title"><i class="fa fa-sliders text-amber me-2"></i>VECTOR METADATA OVERVIEW</h4>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-4">
+                                    <div class="col-12 col-md-6">
+                                        <div class="style-micro-label">VESSEL CALL SIGN</div>
+                                        <div class="fs-6 fw-semibold text-white mt-1 p-2" style="background-color: #030305 !important; border: 1px solid #2a2c35 !important;">
+                                            <i class="fa fa-ship me-2 text-muted small"></i><span t-field="shipment.vessel_name"/>
+                                            <span t-if="not shipment.vessel_name" class="text-muted opacity-30">// DATA NULL //</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <div class="style-micro-label">PAYMENT TERMS ARCHITECTURE</div>
+                                        <div class="fs-6 fw-semibold text-white mt-1 p-2" style="background-color: #030305 !important; border: 1px solid #2a2c35 !important;">
+                                            <i class="fa fa-credit-card me-2 text-muted small"></i>
+                                            <t t-if="shipment.portal_payment_term_name">
+                                                <t t-esc="shipment.portal_payment_term_name"/>
+                                            </t>
+                                            <span t-else="" class="text-muted opacity-30">// DEFERRED //</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <div class="style-micro-label">PORT OF LOADING [POL]</div>
+                                        <div class="fs-6 fw-semibold text-white mt-1 p-2" style="background-color: #030305 !important; border: 1px solid #2a2c35 !important;">
+                                            <span t-field="shipment.port_of_loading"/>
+                                            <span t-if="not shipment.port_of_loading" class="text-muted opacity-30">// UNMAPPED //</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <div class="style-micro-label">PORT OF DISCHARGE [POD]</div>
+                                        <div class="fs-6 fw-semibold text-amber-bright mt-1 p-2" style="background-color: #030305 !important; border: 1px solid #2a2c35 !important;">
+                                            <span t-field="shipment.port_of_discharge"/>
+                                            <span t-if="not shipment.port_of_discharge" class="text-muted opacity-30">// UNMAPPED //</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <div class="style-micro-label">INCOTERM FRAMEWORK</div>
+                                        <div class="fs-6 fw-semibold text-white mt-1 p-2" style="background-color: #030305 !important; border: 1px solid #2a2c35 !important;">
+                                            <t t-if="shipment.portal_incoterm_name">
+                                                <t t-esc="shipment.portal_incoterm_name"/>
+                                            </t>
+                                            <span t-else="" class="text-muted opacity-30">// STANDARDS EMPTY //</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <div class="style-micro-label">INCOTERM TRANSFER LOCATION</div>
+                                        <div class="fs-6 fw-semibold text-white mt-1 p-2" style="background-color: #030305 !important; border: 1px solid #2a2c35 !important;">
+                                            <span t-field="shipment.incoterm_location"/>
+                                            <span t-if="not shipment.incoterm_location" class="text-muted opacity-30">// DEFINE REQ //</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="style-micro-label">TRANSIT TRAJECTORY NETWORK</div>
+                                        <div class="fs-6 fw-semibold mt-1 p-2 text-white d-flex align-items-center gap-2" style="background-color: #030305 !important; border: 1px solid #2a2c35 !important;">
+                                            <i class="fa fa-map-marker text-amber ms-1"></i>
+                                            <span t-field="shipment.port_of_loading"/>
+                                            <span t-if="not shipment.port_of_loading" class="text-muted opacity-30">ORIGIN</span>
+                                            <span class="text-amber mx-1">➔➔➔</span>
+                                            <i class="fa fa-flag-checkered text-amber-bright"></i>
+                                            <span t-field="shipment.port_of_discharge"/>
+                                            <span t-if="not shipment.port_of_discharge" class="text-muted opacity-30">DESTINATION</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-xl-5">
+                        <div class="d-flex flex-column gap-4">
+                            <div class="card rounded-0 shadow-lg" t-if="shipment.portal_order_reference" style="background-color: #0c0d14 !important; border: 1px solid #2a2c35 !important;">
+                                <div class="card-header border-0 py-3" style="background-color: #11131f !important; border-bottom: 1px solid #2a2c35 !important;">
+                                    <h4 class="mb-0 text-uppercase tracking-wider style-section-title"><i class="fa fa-link text-muted me-2"></i>LINKED ANCHOR MANIFEST</h4>
+                                </div>
+                                <div class="card-body">
+                                    <div class="style-micro-label"><t t-esc="shipment.portal_order_label"/></div>
+                                    <div class="fs-4 fw-bold text-amber mt-1 mb-3"><t t-esc="shipment.portal_order_reference"/></div>
+                                    <a t-if="shipment.portal_order_url"
+                                       t-att-href="shipment.portal_order_url"
+                                       class="btn btn-outline-amber btn-sm rounded-0 text-uppercase tracking-widest w-100 py-2">
+                                        <i class="fa fa-external-link-alt me-1 small"></i> TERMINAL ENTRY
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="card rounded-0 shadow-lg" style="background-color: #0c0d14 !important; border: 1px solid #2a2c35 !important;">
+                                <div class="card-header border-0 py-3" style="background-color: #11131f !important; border-bottom: 1px solid #2a2c35 !important;">
+                                    <h4 class="mb-0 text-uppercase tracking-wider style-section-title"><i class="fa fa-dollar-sign text-amber me-2"></i>FINANCIAL CLEARANCE PROFILE</h4>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-3 pb-3" style="border-bottom: 1px solid #2a2c35 !important;">
+                                        <div>
+                                            <div class="style-micro-label">MATURITY DATE</div>
+                                            <div class="fs-6 fw-bold text-white mt-1">
+                                                <span t-field="shipment.payment_due_date"/>
+                                                <span t-if="not shipment.payment_due_date" class="text-muted opacity-30">// OPEN TIMELINE //</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <t t-set="pay_color" t-value="'#ffb700' if shipment.payment_status == 'paid' else '#ff6b6b' if shipment.payment_status == 'partial' else '#888888'"/>
+                                        <t t-set="pay_bg" t-value="'rgba(255, 183, 0, 0.1)' if shipment.payment_status == 'paid' else 'rgba(255, 107, 107, 0.1)' if shipment.payment_status == 'partial' else 'rgba(40, 40, 40, 0.4)'"/>
+                                        <span class="d-inline-block text-uppercase fw-bold px-2 py-1 rounded-0" 
+                                              t-attf-style="font-size: 0.65rem; color: #{pay_color}; background-color: #{pay_bg}; border: 1px solid #{pay_color};">
+                                            <span t-field="shipment.payment_status"/>
+                                        </span>
+                                    </div>
+                                    <div class="style-micro-label">AGGREGATE ACCOUNT INVOICED</div>
+                                    <div class="fs-3 fw-bold text-white mt-1 font-monospace"><span t-field="shipment.total_invoice_amount"/></div>
+                                </div>
+                            </div>
+
+                            <div class="card rounded-0 shadow-lg" style="background-color: #0c0d14 !important; border: 1px solid #2a2c35 !important;">
+                                <div class="card-header border-0 py-3 d-flex justify-content-between align-items-center" style="background-color: #11131f !important; border-bottom: 1px solid #2a2c35 !important;">
+                                    <h4 class="mb-0 text-uppercase tracking-wider style-section-title"><i class="fa fa-file-invoice-dollar text-muted me-2"></i>INVOICE STREAM SUMMARY</h4>
+                                    <span class="badge rounded-0 small" style="background-color: #030305 !important; border: 1px solid #2a2c35 !important; color: #ffb700 !important;"><span t-field="shipment.portal_invoice_count"/> ATTACHED</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-12 col-md-6">
+                                            <div class="p-3" style="background-color: #030305 !important; border: 1px solid #2a2c35 !important;">
+                                                <div class="style-micro-label">ACTIVE CONTRACTS</div>
+                                                <div class="fs-4 fw-bold text-white mt-1"><span t-field="shipment.portal_invoice_count"/> <span class="fs-6 text-muted font-weight-normal">ITEMS</span></div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-md-6">
+                                            <div class="p-3 d-flex flex-column justify-content-between h-100" style="background-color: #030305 !important; border: 1px solid #2a2c35 !important;">
+                                                <div class="style-micro-label">PROTOCOL STATE</div>
+                                                <div class="mt-2">
+                                                    <span class="d-inline-block text-uppercase fw-bold px-2 py-1 rounded-0" 
+                                                          t-attf-style="font-size: 0.65rem; color: #{pay_color}; background-color: #{pay_bg}; border: 1px solid #{pay_color}; box-shadow: 0 0 8px #{pay_bg};">
+                                                        <span t-field="shipment.payment_status"/>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <style>
+                /* Force global portal page background matching */
+                #wrapwrap { background-color: #050508 !important; }
+                .o_portal_wrap { background-color: #050508 !important; }
+                
+                .style-industrial-dashboard {
+                    background-color: #050508 !important;
+                    color: #d1d5db;
+                    min-height: 90vh;
+                }
+                .text-amber { color: #ffb700 !important; }
+                .text-amber-dim { color: #a67700 !important; }
+                .text-amber-bright { color: #ffca43 !important; }
+                
+                .style-section-title {
+                    font-size: 0.8rem !important;
+                    font-weight: bold !important;
+                    color: #ffffff !important;
+                    letter-spacing: 1px;
+                }
+                
+                .border-amber { border: 1px solid #ffb700 !important; }
+                
+                /* High-contrast amber labels over dark surfaces */
+                .style-micro-label { 
+                    font-size: 0.65rem !important; 
+                    text-transform: uppercase !important; 
+                    letter-spacing: 1.5px !important; 
+                    color: #ffb700 !important; 
+                    font-weight: bold !important;
+                    margin-bottom: 4px;
+                    opacity: 0.9;
+                }
+                .tracking-widest { letter-spacing: 0.15em; }
+                .tracking-wider { letter-spacing: 0.08em; }
+                
+                /* Corner accents */
+                .style-hud-header::before {
+                    content: ''; position: absolute; top: 0; left: 0; width: 14px; height: 14px;
+                    border-top: 2px solid #ffb700; border-left: 2px solid #ffb700;
+                }
+                .style-hud-header::after {
+                    content: ''; position: absolute; bottom: 0; right: 0; width: 14px; height: 14px;
+                    border-bottom: 2px solid #ffb700; border-right: 2px solid #ffb700;
+                }
+                
+                /* Buttons */
+                .btn-outline-amber {
+                    color: #ffb700 !important;
+                    border: 1px solid #ffb700 !important;
+                    background: transparent !important;
+                    font-size: 0.75rem;
+                    font-weight: bold;
+                    transition: all 0.2s ease-in-out;
+                }
+                .btn-outline-amber:hover {
+                    color: #000000 !important;
+                    background-color: #ffb700 !important;
+                    box-shadow: 0 0 15px rgba(255, 183, 0, 0.4);
+                }
+                
+                /* System pulse */
+                @keyframes pulse-amber {
+                    0% { opacity: 0.3; }
+                    50% { opacity: 1; }
+                    100% { opacity: 0.3; }
+                }
+                .text-blink { animation: pulse-amber 2.5s infinite ease-in-out; }
+                
+                .panel-hover-glow { transition: border-color 0.2s; }
+                .panel-hover-glow:hover {
+                    border-color: rgba(255, 183, 0, 0.4) !important;
+                }
+            </style>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_customs_logistics_root"
+              name="Jr Logistics"
+              web_icon="customs_logistics_manager,static/description/icon.png"
+              sequence="30"/>
+
+    <menuitem id="menu_customs_operations_root"
+              name="Customs Operations"
+              parent="customs_logistics_manager.menu_customs_logistics_root"
+              sequence="10"/>
+
+    <menuitem id="menu_local_gatepass_root"
+              name="Gatepass &amp; Movement"
+              parent="customs_logistics_manager.menu_customs_logistics_root"
+              sequence="20"/>
+
+    <menuitem id="menu_shipment_operations_root"
+              name="Shipments"
+              parent="customs_logistics_manager.menu_customs_logistics_root"
+              sequence="30"/>
+
+    <menuitem id="menu_reporting_root"
+              name="Reports"
+              parent="customs_logistics_manager.menu_customs_logistics_root"
+              sequence="40"/>
+
+    <menuitem id="menu_configuration_root"
+              name="Configuration"
+              parent="customs_logistics_manager.menu_customs_logistics_root"
+              sequence="50"/>
+
+    <menuitem id="menu_customs_audit_log"
+              name="Customs Audit Logs"
+              parent="customs_logistics_manager.menu_customs_operations_root"
+              action="customs_logistics_manager.action_customs_audit_log"
+              sequence="10"/>
+
+    <menuitem id="menu_boe_log"
+              name="Bill of Entry"
+              parent="customs_logistics_manager.menu_customs_operations_root"
+              action="customs_logistics_manager.action_bill_of_entry_log"
+              sequence="20"/>
+
+    <menuitem id="menu_bill_of_exit_log"
+              name="Bill of Exit"
+              parent="customs_logistics_manager.menu_customs_operations_root"
+              action="customs_logistics_manager.action_bill_of_exit_log"
+              sequence="30"/>
+
+    <menuitem id="menu_local_gatepass_log"
+              name="Local Gatepasses"
+              parent="customs_logistics_manager.menu_local_gatepass_root"
+              action="customs_logistics_manager.action_local_gatepass_log"
+              sequence="10"/>
+
+    <menuitem id="menu_shipment_portal_record"
+              name="Export Shipments"
+              parent="customs_logistics_manager.menu_shipment_operations_root"
+              action="customs_logistics_manager.action_export_shipment_portal_record"
+              sequence="10"/>
+
+    <menuitem id="menu_import_shipment_portal_record"
+              name="Import Shipments"
+              parent="customs_logistics_manager.menu_shipment_operations_root"
+              action="customs_logistics_manager.action_import_shipment_portal_record"
+              sequence="20"/>
+
+</odoo>

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fleet_vehicle_insurance_user,fleet.vehicle.insurance user,model_fleet_vehicle_insurance,fleet.fleet_group_user,1,1,1,1
+access_fleet_vehicle_fuel_log_user,fleet.vehicle.fuel.log user,model_fleet_vehicle_fuel_log,fleet.fleet_group_user,1,1,1,1

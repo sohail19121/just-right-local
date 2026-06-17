@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template
+        id="report_delivery_document_spec_display_name"
+        inherit_id="stock.report_delivery_document"
+    >
+        <xpath expr="//div[@id='informations']" position="after">
+            <div
+                t-if="o.return_id and (o.return_reason_ids or o.return_additional_remarks)"
+                class="row mb-4"
+            >
+                <div class="col-12">
+                    <h4 class="mb-2">Return Details</h4>
+                    <div t-if="o.return_reason_ids" class="mb-2">
+                        <strong>Return Reasons:</strong>
+                        <ul class="mb-0">
+                            <li t-foreach="o.return_reason_ids" t-as="reason">
+                                <span t-out="reason.name">Damaged goods</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div t-if="o.return_additional_remarks">
+                        <strong>Additional Remarks:</strong>
+                        <div
+                            t-out="o.return_additional_remarks"
+                            t-options="{'widget': 'text'}"
+                        >
+                            Extra remarks for the return.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+        <xpath
+            expr="//table[@name='stock_move_table']/tbody/tr/td[1]/span[@t-field='move.product_id']"
+            position="replace"
+        >
+            <span t-out="move._get_delivery_report_product_name()">Customizable Desk</span>
+        </xpath>
+        <xpath expr="//table[@name='stock_move_table']/tbody/tr/td[1]/p" position="replace">
+            <p t-if="move._get_delivery_report_extra_description()">
+                <span
+                    t-out="move._get_delivery_report_extra_description()"
+                    t-options="{'widget': 'text'}"
+                >
+                    Description on transfer
+                </span>
+            </p>
+        </xpath>
+        <xpath expr="//table[@name='stock_move_table']/tbody/tr/td[1]" position="inside">
+            <p
+                t-if="move._get_delivery_report_specification_summary()"
+                class="text-muted mb-0 small"
+            >
+                <span t-out="move._get_delivery_report_specification_summary()">
+                    L: 10.000 | W: 20.000 | T: 30.000 | COO: Country
+                </span>
+            </p>
+        </xpath>
+
+        <xpath
+            expr="//table[@name='stock_backorder_table']/tbody/tr/td[1]/span[@t-field='bo_line.product_id']"
+            position="replace"
+        >
+            <span t-out="bo_line._get_delivery_report_product_name()">Office Chair</span>
+        </xpath>
+        <xpath expr="//table[@name='stock_backorder_table']/tbody/tr/td[1]/p" position="replace">
+            <p t-if="bo_line._get_delivery_report_extra_description()">
+                <span
+                    t-out="bo_line._get_delivery_report_extra_description()"
+                    t-options="{'widget': 'text'}"
+                >
+                    Description on transfer
+                </span>
+            </p>
+        </xpath>
+        <xpath expr="//table[@name='stock_backorder_table']/tbody/tr/td[1]" position="inside">
+            <p
+                t-if="bo_line._get_delivery_report_specification_summary()"
+                class="text-muted mb-0 small"
+            >
+                <span t-out="bo_line._get_delivery_report_specification_summary()">
+                    L: 10.000 | W: 20.000 | T: 30.000 | COO: Country
+                </span>
+            </p>
+        </xpath>
+    </template>
+
+    <template
+        id="report_delivery_document_shipment_details_after_incoterm"
+        inherit_id="sale_stock.report_delivery_document_inherit_sale_stock"
+    >
+        <xpath expr="//div[@t-if='o.sudo().sale_id.incoterm']" position="after">
+            <t t-set="shipment_details" t-value="o._get_picking_report_place_details()"/>
+            <div class="col col-3 mw-100 mb-2" t-if="shipment_details">
+                <!-- <strong>Shipment Details</strong> -->
+                <div t-foreach="shipment_details" t-as="detail" class="m-0">
+                    <strong t-out="detail['label'] + ':'">Place of Loading:</strong>
+                    <span t-out="detail['value']">Jebel Ali</span>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <template
+        id="stock_report_delivery_has_serial_move_line_spec_display_name"
+        inherit_id="stock.stock_report_delivery_has_serial_move_line"
+    >
+        <xpath expr="//td[1]/span[@t-field='move_line.product_id']" position="replace">
+            <span t-out="move_line._get_delivery_report_product_name()">Customizable Desk</span>
+        </xpath>
+        <xpath expr="//td[1]/p" position="replace">
+            <p t-if="move_line._get_delivery_report_extra_description(description)">
+                <span
+                    t-out="move_line._get_delivery_report_extra_description(description)"
+                    t-options="{'widget': 'text'}"
+                >
+                    Description on transfer
+                </span>
+            </p>
+        </xpath>
+        <xpath expr="//td[1]" position="inside">
+            <p
+                t-if="move_line._get_delivery_report_specification_summary()"
+                class="text-muted mb-0 small"
+            >
+                <span t-out="move_line._get_delivery_report_specification_summary()">
+                    L: 10.000 | W: 20.000 | T: 30.000 | COO: Country
+                </span>
+            </p>
+        </xpath>
+    </template>
+
+    <template
+        id="stock_report_delivery_aggregated_move_lines_spec_display_name"
+        inherit_id="stock.stock_report_delivery_aggregated_move_lines"
+    >
+        <xpath expr="//td[1]/p" position="after">
+            <p
+                t-if="aggregated_lines[line].get('delivery_specification_summary')"
+                class="text-muted mb-0 small"
+            >
+                <span t-out="aggregated_lines[line]['delivery_specification_summary']">
+                    L: 10.000 | W: 20.000 | T: 30.000 | COO: Country
+                </span>
+            </p>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_order_form_view_spec_fields" model="ir.ui.view">
+        <field name="name">sale.order.form.spec.fields</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']/form//field[@name='product_id']/.." position="after">
+                <button
+                    name="action_open_specification_wizard"
+                    string="Edit Specs"
+                    type="object"
+                    class="btn-secondary"
+                    invisible="display_type or not product_id"
+                />
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//label[@for='product_uom_qty']" position="before">
+                <field name="display_product_name" invisible="display_type" readonly="1"/>
+                <field name="product_length" invisible="display_type" readonly="1"/>
+                <field name="product_width" invisible="display_type" readonly="1"/>
+                <field name="product_thickness" invisible="display_type" readonly="1"/>
+                <field name="product_color" invisible="display_type" readonly="1"/>
+                <field name="hs_code" invisible="display_type" readonly="1"/>
+                <field name="country_of_origin" invisible="display_type" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_template_id']" position="after">
+                <button
+                    name="action_open_specification_wizard"
+                    string="Edit Specs"
+                    type="object"
+                    class="btn-link"
+                    invisible="display_type or not product_id"
+                />
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='name']" position="after">
+                <field name="display_product_name" optional="show" invisible="display_type" readonly="1"/>
+                <field name="product_length" optional="show" invisible="display_type" readonly="1"/>
+                <field name="product_width" optional="show" invisible="display_type" readonly="1"/>
+                <field name="product_thickness" optional="show" invisible="display_type" readonly="1"/>
+                <field name="product_color" optional="show" invisible="display_type" readonly="1"/>
+                <field name="hs_code" optional="show" invisible="display_type" readonly="1"/>
+                <field name="country_of_origin" optional="show" invisible="display_type" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="sale_order_line_form_readonly_view_spec_fields" model="ir.ui.view">
+        <field name="name">sale.order.line.form.readonly.spec.fields</field>
+        <field name="model">sale.order.line</field>
+        <field name="inherit_id" ref="sale.sale_order_line_view_form_readonly"/>
+        <field name="arch" type="xml">
+            <field name="product_id" position="after">
+                <field name="display_product_name" invisible="display_type"/>
+                <field name="product_length" invisible="display_type"/>
+                <field name="product_width" invisible="display_type"/>
+                <field name="product_thickness" invisible="display_type"/>
+                <field name="product_color" invisible="display_type"/>
+                <field name="hs_code" invisible="display_type"/>
+                <field name="country_of_origin" invisible="display_type"/>
+            </field>
+            <field name="product_id" position="before">
+                <button
+                    name="action_open_specification_wizard"
+                    string="Edit Specs"
+                    type="object"
+                    class="btn-secondary"
+                    invisible="display_type or not product_id"
+                />
+            </field>
+        </field>
+    </record>
+
+    <record id="sale_order_line_tree_view_spec_fields" model="ir.ui.view">
+        <field name="name">sale.order.line.list.spec.fields</field>
+        <field name="model">sale.order.line</field>
+        <field name="inherit_id" ref="sale.view_order_line_tree"/>
+        <field name="arch" type="xml">
+            <field name="name" position="before">
+                <field name="display_type" column_invisible="True"/>
+            </field>
+            <field name="name" position="after">
+                <button
+                    name="action_open_specification_wizard"
+                    string="Edit Specs"
+                    type="object"
+                    class="btn-link"
+                    invisible="display_type or not product_id"
+                />
+                <field name="display_product_name" optional="show" invisible="display_type" readonly="1"/>
+                <field name="product_length" optional="show" invisible="display_type" readonly="1"/>
+                <field name="product_width" optional="show" invisible="display_type" readonly="1"/>
+                <field name="product_thickness" optional="show" invisible="display_type" readonly="1"/>
+                <field name="product_color" optional="show" invisible="display_type" readonly="1"/>
+                <field name="hs_code" optional="show" invisible="display_type" readonly="1"/>
+                <field name="country_of_origin" optional="show" invisible="display_type" readonly="1"/>
+            </field>
+        </field>
+    </record>
+</odoo>

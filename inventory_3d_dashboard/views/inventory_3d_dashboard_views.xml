@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="action_inventory_3d_dashboard" model="ir.actions.client">
+        <field name="name">Inventory 3D Dashboard</field>
+        <field name="tag">inventory_3d_dashboard.action</field>
+    </record>
+
+    <menuitem
+        id="menu_inventory_3d_dashboard"
+        name="3D Inventory Dashboard"
+        parent="stock.menu_warehouse_report"
+        action="action_inventory_3d_dashboard"
+        groups="stock.group_stock_user"
+        sequence="25"
+    />
+</odoo>

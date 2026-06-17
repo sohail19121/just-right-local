@@ -1,0 +1,7 @@
+<odoo>
+    <record id="module_category_jr" model="ir.module.category">
+        <field name="name">Jr</field>
+        <field name="description">Custom modules by Jr</field>
+        <field name="sequence">30</field>
+    </record>
+</odoo>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_task_form2_eta_inherit" model="ir.ui.view">
+        <field name="name">project.task.form.eta.inherit</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="hr_timesheet.view_task_form2_inherited"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='allocated_hours_container']" position="after">
+                <label for="eta_qty" invisible="not allow_timesheets"/>
+                <div id="eta_hours_container" class="text-nowrap mt-2" invisible="not allow_timesheets">
+                    <field name="eta_qty" class="oe_inline" style="max-width: 90px;"/>
+                    <field name="eta_uom_id" class="oe_inline ms-1" />
+                </div>
+            </xpath>
+            <xpath expr="//page[@id='timesheets_tab']//group[@name='project_hours']/field[@name='effective_hours']" position="after">
+                <span class="o_td_label float-start">
+                    <label class="fw-bold" for="eta_covered_qty" string="ETA Covered"/>
+                </span>
+                <div class="text-nowrap">
+                    <field name="eta_covered_qty" class="oe_inline" nolabel="1" readonly="1"/>
+                    <field name="eta_uom_id" class="oe_inline ms-1" nolabel="1" readonly="1"/>
+                </div>
+                <span class="o_td_label float-start my-1">
+                    <label class="fw-bold" for="eta_remaining_qty" string="ETA Remaining" invisible="eta_remaining_qty &lt; 0"/>
+                    <label class="fw-bold text-danger" for="eta_remaining_qty" string="ETA Remaining" invisible="eta_remaining_qty &gt;= 0"/>
+                </span>
+                <div class="text-nowrap">
+                    <field name="eta_remaining_qty" class="oe_inline" nolabel="1" readonly="1" decoration-danger="eta_remaining_qty &lt; 0"/>
+                    <field name="eta_uom_id" class="oe_inline ms-1" nolabel="1" readonly="1"/>
+                </div>
+            </xpath>
+            <xpath expr="//page[@id='timesheets_tab']/field[@name='timesheet_ids']" position="attributes">
+                <attribute name="context">{'default_project_id': project_id, 'default_task_id': id, 'default_name': '', 'default_eta_uom_id': eta_uom_id, 'form_view_ref': 'hr_timesheet.timesheet_view_form_user'}</attribute>
+            </xpath>
+            <xpath expr="//page[@id='timesheets_tab']//list/field[@name='unit_amount']" position="after">
+                <field name="eta_covered_qty" string="ETA Covered" readonly="readonly_timesheet"/>
+                <field name="eta_uom_id" string="ETA UoM" readonly="1" options="{'no_create': True, 'no_create_edit': True, 'no_open': True}"/>
+            </xpath>
+            <xpath expr="//page[@id='timesheets_tab']//form//field[@name='unit_amount']" position="after">
+                <field name="eta_covered_qty" string="ETA Covered" readonly="readonly_timesheet"/>
+                <field name="eta_uom_id" string="ETA UoM" readonly="1" options="{'no_create': True, 'no_create_edit': True, 'no_open': True}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

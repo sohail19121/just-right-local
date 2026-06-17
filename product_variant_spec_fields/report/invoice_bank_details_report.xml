@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_invoice_document_bank_details" inherit_id="account.report_invoice_document">
+
+        <xpath expr="//div[@id='informations']" position="before">
+            <t t-if="o.move_type in ('out_invoice', 'out_refund') and o.invoice_bank_account_ids">
+
+                <!-- ── Section Header ── -->
+                <div style="margin-top: 26px; margin-bottom: 14px; display: flex; align-items: center;">
+                    <div style="width: 5px; height: 20px; background: #f5a800; border-radius: 2px; display: inline-block; flex-shrink: 0;"/>
+                    <span style="font-size: 13px; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; color: #1a1a1a; margin-left: 10px; margin-right: 14px; white-space: nowrap;">Payment &amp; Bank Details</span>
+                    <div style="flex: 1; height: 1.5px; background: linear-gradient(90deg, #f5a800 0%, #ffe082 60%, #f5f5f5 100%);"/>
+                </div>
+
+                <!-- ── Bank Cards Grid ── -->
+                <table style="width: 100%; border-collapse: separate; border-spacing: 10px; margin-left: -10px; margin-right: -10px; margin-bottom: 20px;">
+                    <t t-foreach="o.invoice_bank_account_ids" t-as="bank">
+                        <t t-if="bank_index % 2 == 0">
+                            <tr>
+
+                                <!-- LEFT CARD -->
+                                <td style="width: 50%; vertical-align: top; padding: 0;">
+                                    <div style="border-radius: 8px; overflow: hidden; border: 1.5px solid #e0c040; background: #ffffff; box-shadow: 0 2px 6px rgba(180,130,0,0.10);">
+
+                                        <!-- Header: Currency + Country -->
+                                        <div style="background: #1a1a1a; padding: 9px 14px 9px 14px; display: flex; align-items: center; justify-content: space-between;">
+                                            <div style="display: flex; align-items: center; gap: 8px;">
+                                                <!-- Currency badge -->
+                                                <span style="font-size: 11px; font-weight: 900; letter-spacing: 0.10em; color: #1a1a1a; background: #f5a800; padding: 2px 9px; border-radius: 4px; text-transform: uppercase;">
+                                                    <t t-out="bank.currency_id.name"/>
+                                                </span>
+                                                <!-- Country name -->
+                                                <!-- <span style="font-size: 11px; font-weight: 600; color: #f5f5f5; letter-spacing: 0.04em;">
+                                                    <t t-out="bank.bank_id.country.name or bank.partner_id.country_id.name or ''"/>
+                                                </span> -->
+                                            </div>
+                                            <!-- Decorative dashes -->
+                                            <span style="font-size: 13px; color: #f5a800; opacity: 0.7; letter-spacing: -1px;">&#9679;&#9679;&#9679;</span>
+                                        </div>
+
+                                        <!-- Card Body -->
+                                        <div style="padding: 12px 14px 13px 14px; background: #fffdf3;">
+                                            <table style="width: 100%; border-collapse: collapse; font-size: 11px; line-height: 1.75;">
+
+                                                <tr>
+                                                    <td style="width: 36%; padding: 3px 0; color: #7a6010; font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em;">Bank Name</td>
+                                                    <td style="padding: 3px 0; color: #1a1a1a; font-weight: 800; font-size: 11px;" t-out="bank.bank_name"/>
+                                                </tr>
+
+                                                <tr style="border-top: 1px solid #f0e0a0;">
+                                                    <td style="padding: 3px 0; color: #7a6010; font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em;">Account Holder</td>
+                                                    <td style="padding: 3px 0; color: #1a1a1a; font-weight: 700; font-size: 11px;" t-out="bank.acc_holder_name"/>
+                                                </tr>
+
+                                                <tr style="border-top: 1px solid #f0e0a0;">
+                                                    <td style="padding: 3px 0; color: #7a6010; font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em;">Account No.</td>
+                                                    <td style="padding: 3px 0;">
+                                                        <span style="font-family: 'Courier New', Courier, monospace; font-size: 11px; color: #1a1a1a; background: #fff3cc; border: 1px solid #e0c040; padding: 1px 7px; border-radius: 3px; letter-spacing: 0.08em; font-weight: 700;" t-out="bank.acc_number"/>
+                                                    </td>
+                                                </tr>
+
+                                                <t t-if="bank.iban">
+                                                    <tr style="border-top: 1px solid #f0e0a0;">
+                                                        <td style="padding: 3px 0; color: #7a6010; font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em;">IBAN</td>
+                                                        <td style="padding: 3px 0;">
+                                                            <span style="font-family: 'Courier New', Courier, monospace; font-size: 11px; color: #1a1a1a; background: #fff3cc; border: 1px solid #e0c040; padding: 1px 7px; border-radius: 3px; letter-spacing: 0.07em; font-weight: 700;" t-out="bank.iban"/>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+
+                                                <t t-if="bank.swift_bic">
+                                                    <tr style="border-top: 1px solid #f0e0a0;">
+                                                        <td style="padding: 3px 0; color: #7a6010; font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em;">SWIFT / BIC</td>
+                                                        <td style="padding: 3px 0;">
+                                                            <span style="font-family: 'Courier New', Courier, monospace; font-size: 11px; color: #1a1a1a; background: #f5a800; padding: 1px 8px; border-radius: 3px; letter-spacing: 0.12em; font-weight: 900;" t-out="bank.swift_bic"/>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+
+                                            </table>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- RIGHT CARD -->
+                                <td style="width: 50%; vertical-align: top; padding: 0;">
+                                    <t t-if="bank_index + 1 &lt; len(o.invoice_bank_account_ids)">
+                                        <t t-set="bank2" t-value="o.invoice_bank_account_ids[bank_index + 1]"/>
+                                        <div style="border-radius: 8px; overflow: hidden; border: 1.5px solid #e0c040; background: #ffffff; box-shadow: 0 2px 6px rgba(180,130,0,0.10);">
+
+                                            <!-- Header: Currency + Country -->
+                                            <div style="background: #1a1a1a; padding: 9px 14px 9px 14px; display: flex; align-items: center; justify-content: space-between;">
+                                                <div style="display: flex; align-items: center; gap: 8px;">
+                                                    <span style="font-size: 11px; font-weight: 900; letter-spacing: 0.10em; color: #1a1a1a; background: #f5a800; padding: 2px 9px; border-radius: 4px; text-transform: uppercase;">
+                                                        <t t-out="bank2.currency_id.name"/>
+                                                    </span>
+                                                    <!-- <span style="font-size: 11px; font-weight: 600; color: #f5f5f5; letter-spacing: 0.04em;">
+                                                        <t t-out="bank2.bank_id.country.name or bank2.partner_id.country_id.name or ''"/>
+                                                    </span> -->
+                                                </div>
+                                                <span style="font-size: 13px; color: #f5a800; opacity: 0.7; letter-spacing: -1px;">&#9679;&#9679;&#9679;</span>
+                                            </div>
+
+                                            <!-- Card Body -->
+                                            <div style="padding: 12px 14px 13px 14px; background: #fffdf3;">
+                                                <table style="width: 100%; border-collapse: collapse; font-size: 11px; line-height: 1.75;">
+
+                                                    <tr>
+                                                        <td style="width: 36%; padding: 3px 0; color: #7a6010; font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em;">Bank Name</td>
+                                                        <td style="padding: 3px 0; color: #1a1a1a; font-weight: 800; font-size: 11px;" t-out="bank2.bank_name"/>
+                                                    </tr>
+
+                                                    <tr style="border-top: 1px solid #f0e0a0;">
+                                                        <td style="padding: 3px 0; color: #7a6010; font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em;">Account Holder</td>
+                                                        <td style="padding: 3px 0; color: #1a1a1a; font-weight: 700; font-size: 11px;" t-out="bank2.acc_holder_name"/>
+                                                    </tr>
+
+                                                    <tr style="border-top: 1px solid #f0e0a0;">
+                                                        <td style="padding: 3px 0; color: #7a6010; font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em;">Account No.</td>
+                                                        <td style="padding: 3px 0;">
+                                                            <span style="font-family: 'Courier New', Courier, monospace; font-size: 11px; color: #1a1a1a; background: #fff3cc; border: 1px solid #e0c040; padding: 1px 7px; border-radius: 3px; letter-spacing: 0.08em; font-weight: 700;" t-out="bank2.acc_number"/>
+                                                        </td>
+                                                    </tr>
+
+                                                    <t t-if="bank2.iban">
+                                                        <tr style="border-top: 1px solid #f0e0a0;">
+                                                            <td style="padding: 3px 0; color: #7a6010; font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em;">IBAN</td>
+                                                            <td style="padding: 3px 0;">
+                                                                <span style="font-family: 'Courier New', Courier, monospace; font-size: 11px; color: #1a1a1a; background: #fff3cc; border: 1px solid #e0c040; padding: 1px 7px; border-radius: 3px; letter-spacing: 0.07em; font-weight: 700;" t-out="bank2.iban"/>
+                                                            </td>
+                                                        </tr>
+                                                    </t>
+
+                                                    <t t-if="bank2.swift_bic">
+                                                        <tr style="border-top: 1px solid #f0e0a0;">
+                                                            <td style="padding: 3px 0; color: #7a6010; font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em;">SWIFT / BIC</td>
+                                                            <td style="padding: 3px 0;">
+                                                                <span style="font-family: 'Courier New', Courier, monospace; font-size: 11px; color: #1a1a1a; background: #f5a800; padding: 1px 8px; border-radius: 3px; letter-spacing: 0.12em; font-weight: 900;" t-out="bank2.swift_bic"/>
+                                                            </td>
+                                                        </tr>
+                                                    </t>
+
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </t>
+                                    <t t-else=""><div style="height:100%;width:100%;"/></t>
+                                </td>
+
+                            </tr>
+                        </t>
+                    </t>
+                </table>
+
+            </t>
+        </xpath>
+
+        <!-- ── Shipment Details ── -->
+        <xpath expr="//div[@id='informations']" position="inside">
+            <t t-set="shipment_details" t-value="o._get_invoice_report_shipment_details()"/>
+            <t t-foreach="shipment_details" t-as="detail">
+                <div class="col-auto col-3 mw-100 mb-2" t-att-name="'shipment_' + str(detail_index)">
+                    <strong t-out="detail['label']">Incoterm</strong>
+                    <p class="m-0" t-out="detail['value']">Value</p>
+                </div>
+            </t>
+        </xpath>
+
+        <!-- ── Invoice Line Specification Badge ── -->
+        <xpath expr="//td[@name='account_invoice_line_name']/span[@t-field='line.name']" position="after">
+            <span t-if="line._get_invoice_report_specification_summary()"
+                  t-out="line._get_invoice_report_specification_summary()"
+                  class="d-block mt-1"
+                  style="white-space: normal; font-size: 10px; font-style: italic; color: #7a6010; background: #fffbe6; border-left: 2px solid #f5a800; padding: 2px 7px; border-radius: 0 3px 3px 0; display: inline-block; margin-top: 4px;">
+                L: 10.000 | W: 20.000 | T: 30.000 | Color: White | HS: SAMPLE | COO: Country
+            </span>
+        </xpath>
+
+    </template>
+
+</odoo>

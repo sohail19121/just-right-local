@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Example data: First Abu Dhabi Bank (FAB) and ADCB,
+         each with an AED and a USD account for the main company. -->
+
+    <record id="demo_bank_fab_aed" model="company.bank.account">
+        <field name="company_id" ref="base.main_company"/>
+        <field name="bank_name">First Abu Dhabi Bank (FAB)</field>
+        <field name="acc_holder_name">My Company</field>
+        <field name="acc_number">1234567890001</field>
+        <field name="iban">AE070331234567890123456</field>
+        <field name="swift_bic">NBADAEAAXXX</field>
+        <field name="currency_id" ref="base.AED"/>
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="demo_bank_fab_usd" model="company.bank.account">
+        <field name="company_id" ref="base.main_company"/>
+        <field name="bank_name">First Abu Dhabi Bank (FAB)</field>
+        <field name="acc_holder_name">My Company</field>
+        <field name="acc_number">1234567890002</field>
+        <field name="iban">AE070331234567890654321</field>
+        <field name="swift_bic">NBADAEAAXXX</field>
+        <field name="currency_id" ref="base.USD"/>
+        <field name="sequence">20</field>
+    </record>
+
+    <record id="demo_bank_adcb_aed" model="company.bank.account">
+        <field name="company_id" ref="base.main_company"/>
+        <field name="bank_name">Abu Dhabi Commercial Bank (ADCB)</field>
+        <field name="acc_holder_name">My Company</field>
+        <field name="acc_number">9876543210001</field>
+        <field name="iban">AE680030098765432100001</field>
+        <field name="swift_bic">ADCBAEAAXXX</field>
+        <field name="currency_id" ref="base.AED"/>
+        <field name="sequence">30</field>
+    </record>
+
+    <record id="demo_bank_adcb_usd" model="company.bank.account">
+        <field name="company_id" ref="base.main_company"/>
+        <field name="bank_name">Abu Dhabi Commercial Bank (ADCB)</field>
+        <field name="acc_holder_name">My Company</field>
+        <field name="acc_number">9876543210002</field>
+        <field name="iban">AE680030098765432100002</field>
+        <field name="swift_bic">ADCBAEAAXXX</field>
+        <field name="currency_id" ref="base.USD"/>
+        <field name="sequence">40</field>
+    </record>
+
+</odoo>

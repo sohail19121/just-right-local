@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sale_order_form_intercompany_transfer" model="ir.ui.view">
+        <field name="name">sale.order.form.intercompany.transfer</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <button name="action_open_intercompany_transfer"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-exchange"
+                        invisible="intercompany_transfer_count == 0">
+                    <field name="intercompany_transfer_count" widget="statinfo" string="Intercompany"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Intercompany Transfer" invisible="not intercompany_transfer_id">
+                    <group>
+                        <group>
+                            <field name="intercompany_transfer_id" readonly="1"/>
+                            <field name="intercompany_source_location_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="intercompany_destination_location_id" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_purchase_order_form_intercompany_transfer" model="ir.ui.view">
+        <field name="name">purchase.order.form.intercompany.transfer</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Intercompany Transfer" invisible="not intercompany_transfer_id">
+                    <group>
+                        <group>
+                            <field name="intercompany_transfer_id" readonly="1"/>
+                            <field name="intercompany_source_location_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="intercompany_destination_location_id" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

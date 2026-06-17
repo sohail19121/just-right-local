@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sale_customer_bulk_mail_wizard_form" model="ir.ui.view">
+        <field name="name">sale.customer.bulk.mail.wizard.form</field>
+        <field name="model">sale.customer.bulk.mail.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Customer Bulk Mail">
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        Write the subject and message here, then click Send.
+                        The email will go to active customers with an email address, will exclude vendors,
+                        and the sent message will be saved in Bulk Mail History.
+                    </div>
+                    <group>
+                        <group string="Recipients">
+                            <field name="customer_count" readonly="1"/>
+                            <field name="email_count" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="subject" placeholder="Enter email subject"/>
+                    </group>
+                    <group>
+                        <field name="body_html" widget="html" nolabel="1" placeholder="Write your message here..."/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button
+                        name="action_send_mail_to_customers"
+                        string="Send to Customers"
+                        type="object"
+                        class="btn-primary"
+                        confirm="This will send the email to all active customers with an email address and exclude vendors. Continue?"
+                    />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sale_customer_bulk_mail" model="ir.actions.act_window">
+        <field name="name">Customer Bulk Mail</field>
+        <field name="res_model">sale.customer.bulk.mail.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_sale_customer_bulk_mail_wizard_form"/>
+        <field name="target">new</field>
+        <field name="context">{'form_view_initial_mode': 'edit'}</field>
+    </record>
+
+    <menuitem
+        id="menu_sale_customer_bulk_mail"
+        name="Customer Bulk Mail"
+        parent="sale.sale_order_menu"
+        action="action_sale_customer_bulk_mail"
+        groups="sales_team.group_sale_manager"
+        sequence="50"
+    />
+</odoo>

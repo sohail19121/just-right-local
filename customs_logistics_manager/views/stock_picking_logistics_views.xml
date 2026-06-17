@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_picking_form_customs_logistics_manager" model="ir.ui.view">
+        <field name="name">stock.picking.form.customs.logistics.manager</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_generate_logistics_records"
+                        string="Generate Logistics"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="state != 'done' or return_id or picking_type_code not in ('incoming', 'outgoing') or (not sale_id and not purchase_id)"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_logistics_shipment" type="object" class="oe_stat_button" icon="fa-ship" invisible="logistics_shipment_count == 0">
+                    <field name="logistics_shipment_count" widget="statinfo" string="Shipment"/>
+                </button>
+                <button name="action_open_logistics_audits" type="object" class="oe_stat_button" icon="fa-balance-scale" invisible="logistics_audit_count == 0">
+                    <field name="logistics_audit_count" widget="statinfo" string="Customs Audits"/>
+                </button>
+                <button name="action_open_logistics_boes" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="logistics_boe_count == 0">
+                    <field name="logistics_boe_count" widget="statinfo" string="BOEs"/>
+                </button>
+                <button name="action_open_logistics_gatepasses" type="object" class="oe_stat_button" icon="fa-random" invisible="logistics_gatepass_count == 0">
+                    <field name="logistics_gatepass_count" widget="statinfo" string="Gatepasses"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Logistics Details"
+                      invisible="return_id or picking_type_code not in ('incoming', 'outgoing') or (not sale_id and not purchase_id)">
+                    <group>
+                        <group>
+                            <field name="sale_id" invisible="not sale_id" readonly="1"/>
+                            <field name="purchase_id" invisible="not purchase_id" readonly="1"/>
+                            <field name="logistics_responsible_id"/>
+                            <field name="logistics_shipment_type" readonly="1"/>
+                            <field name="logistics_etd" readonly="1"/>
+                            <field name="logistics_eta" readonly="1"/>
+                            <field name="logistics_container_number" readonly="1" invisible="logistics_shipment_type not in ('export_sea', 'import_sea')"/>
+                            <field name="logistics_vessel_name" readonly="1" invisible="logistics_shipment_type not in ('export_sea', 'import_sea')"/>
+                            <field name="logistics_flight_number" readonly="1" invisible="logistics_shipment_type not in ('export_air', 'import_air')"/>
+                            <field name="logistics_vehicle_number" readonly="1" invisible="logistics_shipment_type not in ('export_land', 'import_land')"/>
+                            <field name="logistics_driver_name" readonly="1" invisible="logistics_shipment_type not in ('export_land', 'import_land')"/>
+                        </group>
+                        <group>
+                            <field name="logistics_port_of_loading" readonly="1"/>
+                            <field name="logistics_port_of_loading_country_id" readonly="1"/>
+                            <field name="logistics_port_of_discharge" readonly="1"/>
+                            <field name="logistics_port_of_discharge_country_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Internal Notes">
+                        <field name="logistics_internal_notes" nolabel="1" readonly="1"/>
+                    </group>
+                    <group string="Charges">
+                        <field name="logistics_charge_line_ids" context="{'default_picking_id': id}" nolabel="1">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="charge_product_tmpl_id"
+                                       domain="[('is_logistics_charge', '=', True), ('type', '=', 'service')]"
+                                       options="{'no_create': True, 'no_create_edit': True}"/>
+                                <field name="description"/>
+                                <field name="quantity"/>
+                                <field name="uom_id"/>
+                                <field name="price_unit"/>
+                                <field name="tax_ids" widget="many2many_tags"/>
+                                <field name="amount_subtotal" readonly="1" sum="Subtotal"/>
+                                <field name="amount_tax" readonly="1" sum="Tax"/>
+                                <field name="amount_total" readonly="1" sum="Total"/>
+                            </list>
+                        </field>
+                        <group class="oe_subtotal_footer oe_right">
+                            <field name="logistics_charge_untaxed_amount" readonly="1"/>
+                            <field name="logistics_charge_tax_amount" readonly="1"/>
+                            <field name="logistics_charge_total" readonly="1"/>
+                        </group>
+                    </group>
+                 
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

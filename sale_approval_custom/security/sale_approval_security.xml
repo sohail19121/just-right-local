@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="group_sale_approver" model="res.groups">
+            <field name="name">Is Sale Approver</field>
+            <field name="comment">Users in this group receive quotation approval request emails
+and can approve or reject quotations before they are sent to customers.</field>
+        </record>
+    </data>
+</odoo>

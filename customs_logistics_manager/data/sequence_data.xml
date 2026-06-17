@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_customs_audit_log" model="ir.sequence">
+        <field name="name">Customs Audit Log</field>
+        <field name="code">customs.audit.log</field>
+        <field name="prefix">CAL/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="number_increment">1</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_local_gatepass_log" model="ir.sequence">
+        <field name="name">Local Gatepass Log</field>
+        <field name="code">local.gatepass.log</field>
+        <field name="prefix">LGP/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="number_increment">1</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_boe_log" model="ir.sequence">
+        <field name="name">BOE Log</field>
+        <field name="code">boe.log</field>
+        <field name="prefix">BOE/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="number_increment">1</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_shipment_portal_record" model="ir.sequence">
+        <field name="name">Shipment Portal Record</field>
+        <field name="code">shipment.portal.record</field>
+        <field name="prefix">SHP/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="number_increment">1</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_intercompany_transfer" model="ir.sequence">
+        <field name="name">Intercompany Transfer</field>
+        <field name="code">intercompany.transfer</field>
+        <field name="prefix">ICT/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="number_increment">1</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

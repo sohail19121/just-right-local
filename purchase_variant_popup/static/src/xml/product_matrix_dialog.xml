@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-inherit="product_matrix.dialog" t-inherit-mode="extension">
+        <xpath expr="//Dialog" position="attributes">
+            <attribute name="contentClass">'o_purchase_variant_popup_dialog'</attribute>
+        </xpath>
+        <xpath expr="//t[@t-call='product_matrix.matrix']" position="replace">
+            <div class="px-3 pt-3 border-bottom">
+                <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+                    <div class="flex-grow-1" style="min-width: 280px;">
+                        <label class="form-label fw-semibold mb-1">Search Variant</label>
+                        <div class="input-group">
+                            <input
+                                class="form-control"
+                                type="text"
+                                placeholder="Search row, column, or internal reference"
+                                autocomplete="off"
+                                spellcheck="false"
+                                t-att-value="variantSearchQuery"
+                                t-on-input="onVariantSearchInput"
+                            />
+                            <button
+                                t-if="variantSearchQuery"
+                                class="btn btn-outline-secondary"
+                                type="button"
+                                t-on-click="clearVariantSearch"
+                            >
+                                Clear
+                            </button>
+                        </div>
+                        <div class="text-muted small mt-1">
+                            Search a variant value or internal reference, then enter the quantity you want.
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-column align-items-sm-end gap-2">
+                        <div t-if="showViewToggle" class="btn-group">
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary"
+                                t-att-class="{'active': activeViewMode === 'list'}"
+                                t-on-click="switchToListView"
+                            >
+                                List View
+                            </button>
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary"
+                                t-att-class="{'active': activeViewMode === 'matrix'}"
+                                t-on-click="switchToMatrixView"
+                            >
+                                Matrix View
+                            </button>
+                        </div>
+                        <div class="text-muted small">
+                            Showing
+                            <strong t-out="visibleVariantCount"/>
+                            of
+                            <strong t-out="totalVariantCount"/>
+                            variants
+                        </div>
+                    </div>
+                </div>
+                <div
+                    t-if="hasLargeVariantSet"
+                    class="alert alert-info py-2 px-3 mt-3 mb-0"
+                    role="status"
+                >
+                    Large variant set detected. List View is better for products with many variants.
+                </div>
+            </div>
+
+            <div
+                t-if="showListView"
+                class="o_purchase_variant_list_wrap px-3 pb-3"
+                t-ref="productMatrix"
+            >
+                <div t-if="visibleVariantItems.length" class="o_purchase_variant_card_grid py-3">
+                    <div
+                        t-foreach="visibleVariantItems"
+                        t-as="variant"
+                        t-key="variant.key"
+                        class="o_purchase_variant_card border rounded p-3"
+                    >
+                        <div class="fw-semibold text-break" t-out="variant.primaryLabel"/>
+                        <div
+                            t-if="variant.secondaryLabel"
+                            class="text-muted small mt-1 text-break"
+                            t-out="variant.secondaryLabel"
+                        />
+                        <div
+                            t-if="variant.internalReference"
+                            class="text-muted small mt-1 text-break"
+                        >
+                            Internal Ref:
+                            <span t-out="variant.internalReference"/>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between gap-3 mt-3">
+                            <span class="text-muted small">Quantity</span>
+                            <input
+                                type="number"
+                                class="o_input o_field_number o_matrix_input text-end"
+                                t-att-ptav_ids="variant.ptavIdsString"
+                                t-att-value="getCellQtyValue(variant.cell)"
+                                t-on-input="(ev) => onMatrixCellInput(variant.cell, ev)"
+                                onClick="this.select();"
+                            />
+                        </div>
+                    </div>
+                </div>
+                <div t-else="" class="text-muted small py-4">
+                    No matching variant values found.
+                </div>
+            </div>
+
+            <div t-else="" class="o_purchase_variant_matrix_wrap px-3 pb-3">
+                <t t-if="hasVisibleMatrixResults or !variantSearchQuery" t-call="product_matrix.matrix">
+                    <t t-set="header" t-value="filteredMatrixHeader"/>
+                    <t t-set="rows" t-value="filteredMatrixRows"/>
+                    <t t-set="format" t-value="_format"/>
+                </t>
+                <div t-else="" class="text-muted small py-4">
+                    No matching variant values found.
+                </div>
+            </div>
+        </xpath>
+    </t>
+
+    <t t-inherit="product_matrix.matrix" t-inherit-mode="extension">
+        <xpath expr="//input[contains(@class, 'o_matrix_input')]" position="attributes">
+            <attribute name="t-att">{'ptav_ids': cell.ptav_ids}</attribute>
+            <attribute name="t-att-value">getCellQtyValue(cell)</attribute>
+            <attribute name="t-on-input">(ev) => onMatrixCellInput(cell, ev)</attribute>
+        </xpath>
+    </t>
+</templates>

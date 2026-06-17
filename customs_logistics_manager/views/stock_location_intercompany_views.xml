@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_location_form_intercompany_defaults" model="ir.ui.view">
+        <field name="name">stock.location.form.intercompany.defaults</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='additional_info']" position="inside">
+                <field name="is_intercompany_source_location" invisible="usage not in ('internal', 'transit')"/>
+                <field name="is_intercompany_destination_location" invisible="usage not in ('internal', 'transit')"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_stock_location_tree_intercompany_defaults" model="ir.ui.view">
+        <field name="name">stock.location.list.intercompany.defaults</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_tree2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='usage']" position="after">
+                <field name="is_intercompany_source_location" optional="hide"/>
+                <field name="is_intercompany_destination_location" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_stock_location_search_intercompany_defaults" model="ir.ui.view">
+        <field name="name">stock.location.search.intercompany.defaults</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search/field[@name='usage']" position="after">
+                <filter name="intercompany_source_location"
+                        string="Intercompany Source"
+                        domain="[('is_intercompany_source_location', '=', True)]"/>
+                <filter name="intercompany_destination_location"
+                        string="Intercompany Destination"
+                        domain="[('is_intercompany_destination_location', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

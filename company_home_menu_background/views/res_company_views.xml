@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_company_form_home_menu_background" model="ir.ui.view">
+        <field name="name">res.company.form.home.menu.background</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Homepage Background" name="homepage_background">
+                    <group>
+                        <group>
+                            <field name="home_menu_background_mode" widget="radio"/>
+                            <field
+                                name="home_menu_background_demo"
+                                widget="radio"
+                                invisible="home_menu_background_mode != 'demo'"
+                            />
+                            <field
+                                name="home_menu_background_image"
+                                widget="image"
+                                class="oe_avatar text-start float-none"
+                                options="{'size': [720, 405]}"
+                                invisible="home_menu_background_mode != 'upload'"
+                            />
+                            <div class="text-muted" invisible="home_menu_background_mode != 'upload'">
+                                Recommended size: 1920 x 1080 or larger.
+                            </div>
+                        </group>
+                        <group>
+                            <div class="o_company_home_menu_background_hint">
+                                Switch the active company, then open the Home menu to see that
+                                company's background.
+                            </div>
+                            <div
+                                class="o_company_home_menu_demo_grid"
+                                invisible="home_menu_background_mode != 'demo'"
+                            >
+                                <div class="o_company_home_menu_demo_card">
+                                    <img
+                                        src="/company_home_menu_background/static/src/img/demo/aurora_horizon.png"
+                                        alt="Aurora Horizon"
+                                    />
+                                    <span>Aurora Horizon</span>
+                                </div>
+                                <div class="o_company_home_menu_demo_card">
+                                    <img
+                                        src="/company_home_menu_background/static/src/img/demo/sunrise_city.png"
+                                        alt="Sunrise City"
+                                    />
+                                    <span>Sunrise City</span>
+                                </div>
+                                <div class="o_company_home_menu_demo_card">
+                                    <img
+                                        src="/company_home_menu_background/static/src/img/demo/forest_glow.png"
+                                        alt="Forest Glow"
+                                    />
+                                    <span>Forest Glow</span>
+                                </div>
+                                <div class="o_company_home_menu_demo_card">
+                                    <img
+                                        src="/company_home_menu_background/static/src/img/demo/desert_dusk.png"
+                                        alt="Desert Dusk"
+                                    />
+                                    <span>Desert Dusk</span>
+                                </div>
+                            </div>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

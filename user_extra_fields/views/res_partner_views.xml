@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_extra_fields" model="ir.ui.view">
+        <field name="name">res.partner.form.extra.fields</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='website']" position="after">
+                <field name="whatsapp_number" widget="phone"/>
+                <field name="fax_no"/>
+                <field name="shipping_term"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_simple_form_extra_fields" model="ir.ui.view">
+        <field name="name">res.partner.simple.form.extra.fields</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_simple_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='phone']" position="after">
+                <field name="whatsapp_number" widget="phone"/>
+                <field name="fax_no"/>
+                <field name="shipping_term"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
